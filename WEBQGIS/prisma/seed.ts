@@ -1,0 +1,134 @@
+import { PrismaClient, RoleName } from '../src/generated/prisma/client';
+import bcrypt from 'bcryptjs';
+
+const prisma = new PrismaClient();
+
+const ACEH_KABUPATEN_KOTA = [
+  'Kabupaten Aceh Barat',
+  'Kabupaten Aceh Barat Daya',
+  'Kabupaten Aceh Besar',
+  'Kabupaten Aceh Jaya',
+  'Kabupaten Aceh Selatan',
+  'Kabupaten Aceh Singkil',
+  'Kabupaten Aceh Tamiang',
+  'Kabupaten Aceh Tengah',
+  'Kabupaten Aceh Tenggara',
+  'Kabupaten Aceh Timur',
+  'Kabupaten Aceh Utara',
+  'Kabupaten Bener Meriah',
+  'Kabupaten Bireuen',
+  'Kabupaten Gayo Lues',
+  'Kabupaten Nagan Raya',
+  'Kabupaten Pidie',
+  'Kabupaten Pidie Jaya',
+  'Kabupaten Simeulue',
+  'Kota Banda Aceh',
+  'Kota Langsa',
+  'Kota Lhokseumawe',
+  'Kota Sabang',
+  'Kota Subulussalam',
+];
+
+const JENIS_PEMBANGKIT = ['PLTU', 'PLTG', 'PLTGU', 'PLTD', 'PLTA', 'PLTMH', 'PLTS'];
+const KATEGORI_TEGANGAN = ['275 kV', '150 kV', '70 kV', '20 kV'];
+const STATUS_ASET = ['Beroperasi', 'Pemeliharaan', 'Konstruksi', 'Tidak Beroperasi'];
+
+async function main() {
+  // 1. Seed 3 Peran resmi (PRD §3)
+  const roles: RoleName[] = [RoleName.ADMIN, RoleName.PETUGAS, RoleName.VIEWER];
+  for (const nama of roles) {
+    await prisma.peran.upsert({
+      where: { nama },
+      update: {},
+      create: { nama },
+    });
+  }
+
+  // 2. Seed 23 Kabupaten/Kota di Aceh
+  for (const nama of ACEH_KABUPATEN_KOTA) {
+    await prisma.kabupatenKota.upsert({
+      where: { nama },
+      update: {},
+      create: { nama },
+    });
+  }
+
+  // 3. Seed Master Kategori
+  for (const nama of JENIS_PEMBANGKIT) {
+    await prisma.jenisPembangkit.upsert({
+      where: { nama },
+      update: {},
+      create: { nama },
+    });
+  }
+
+  for (const nama of KATEGORI_TEGANGAN) {
+    await prisma.kategoriTegangan.upsert({
+      where: { nama },
+      update: {},
+      create: { nama },
+    });
+  }
+
+  for (const nama of STATUS_ASET) {
+    await prisma.statusAset.upsert({
+      where: { nama },
+      update: {},
+      create: { nama },
+    });
+  }
+
+  // 4. Seed Pengaturan awal aplikasi
+  const defaultSettings = [
+    { kunci: 'app_nama', nilai: 'ACEH POWER MAP', kelompok: 'identitas' },
+    {
+      kunci: 'app_deskripsi',
+      nilai: 'Sistem Informasi Geografis Infrastruktur Kelistrikan PT PLN (Persero) UID Aceh',
+      kelompok: 'identitas',
+    },
+    { kunci: 'peta_pusat_lat', nilai: '4.695135', kelompok: 'peta' },
+    { kunci: 'peta_pusat_lng', nilai: '96.749399', kelompok: 'peta' },
+    { kunci: 'peta_zoom_awal', nilai: '8', kelompok: 'peta' },
+    { kunci: 'mode_pemeliharaan', nilai: 'false', kelompok: 'pemeliharaan' },
+    { kunci: 'viewer_wajib_login', nilai: 'true', kelompok: 'akses' },
+  ];
+
+  for (const setting of defaultSettings) {
+    await prisma.pengaturan.upsert({
+      where: { kunci: setting.kunci },
+      update: {},
+      create: setting,
+    });
+  }
+
+  // 5. Seed akun Admin default (khusus dev/inisialisasi awal)
+  const adminRole = await prisma.peran.findUniqueOrThrow({
+    where: { nama: RoleName.ADMIN },
+  });
+
+  const defaultAdminPassword = await bcrypt.hash('AdminPlnAceh123!', 12);
+  await prisma.pengguna.upsert({
+    where: { email: 'admin@acehpowermap.id' },
+    update: {},
+    create: {
+      nama: 'Administrator PLN UID Aceh',
+      email: 'admin@acehpowermap.id',
+      identitasLogin: 'admin',
+      sandiHash: defaultAdminPassword,
+      peranId: adminRole.id,
+      aktif: true,
+      emailTerverifikasiPada: new Date(),
+    },
+  });
+
+  console.log('Seed Aceh Power Map selesai.');
+}
+
+main()
+  .catch((error) => {
+    console.error('Gagal menjalankan seed:', error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

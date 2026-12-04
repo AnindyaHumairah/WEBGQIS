@@ -1,48 +1,51 @@
 'use client';
 
+import { usePathname, useRouter } from 'next/navigation';
 import React from 'react';
 import { useSelector } from 'react-redux';
-import type { RootState } from '@/stores/store';
-import { usePathname, useRouter } from 'next/navigation';
-import { getCookie } from 'cookies-next';
+
+import { useCurrentUserQuery } from '@/hooks/auth/useAuth';
 import { useAppDispatch } from '@/hooks/dispatch/dispatch';
-import { setCurrentUser } from '@/stores/authSlice/authSlice';
-import { APP_SESSION_COOKIE_KEY } from '@/configs/cookies.config';
+import { logout, setCurrentUser } from '@/stores/authSlice/authSlice';
+import type { RootState } from '@/stores/store';
+
+const AUTH_PAGES = ['/login', '/register', '/forgot-password', '/reset-password'];
+const PUBLIC_PAGES = ['/home'];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const currentUser = useSelector((state: RootState) => state.auth.currentUser);
   const dispatch = useAppDispatch();
+  const currentUser = useSelector((state: RootState) => state.auth.currentUser);
+
+  const { data: serverUser, isFetched } = useCurrentUserQuery();
 
   React.useEffect(() => {
-    if (!currentUser?.user?.token) {
-      const token = getCookie(APP_SESSION_COOKIE_KEY);
-      if (token) {
-        dispatch(setCurrentUser({ user: { token } } as any));
-      }
+    if (!isFetched) return;
+
+    if (serverUser) {
+      dispatch(setCurrentUser(serverUser));
+    } else if (currentUser) {
+      dispatch(logout());
     }
-  }, [currentUser, dispatch]);
+  }, [isFetched, serverUser, currentUser, dispatch]);
 
   React.useEffect(() => {
-    const isAuthPage =
-      pathname?.startsWith('/login') ||
-      pathname?.startsWith('/register') ||
-      pathname?.startsWith('/home');
+    if (!isFetched || !pathname) return;
 
-    const isAuthenticated = Boolean(currentUser?.user?.token);
+    const isAuthPage = AUTH_PAGES.some((route) => pathname.startsWith(route));
+    const isPublicPage = PUBLIC_PAGES.some((route) => pathname.startsWith(route));
+    const isAuthenticated = Boolean(serverUser);
 
-    if (!isAuthenticated && !isAuthPage) {
+    if (!isAuthenticated && !isAuthPage && !isPublicPage) {
       router.replace('/login');
       return;
     }
 
-    if (isAuthenticated && isAuthPage) {
-      // setUp
-      // router.replace('/home');
-      return;
+    if (isAuthenticated && (pathname.startsWith('/login') || pathname.startsWith('/register'))) {
+      router.replace('/home');
     }
-  }, [pathname, currentUser, router]);
+  }, [isFetched, pathname, serverUser, router]);
 
   return <>{children}</>;
 }

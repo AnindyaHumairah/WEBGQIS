@@ -1,8 +1,9 @@
-import { userSchema } from '@/types/api';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
+import type { AuthUser } from '@/types/api';
+
 interface AuthState {
-  currentUser: userSchema | null;
+  currentUser: AuthUser | null;
 }
 
 const initialState: AuthState = {
@@ -13,7 +14,7 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setCurrentUser(state, action: PayloadAction<userSchema | null>) {
+    setCurrentUser(state, action: PayloadAction<AuthUser | null>) {
       state.currentUser = action.payload;
     },
     logout(state) {

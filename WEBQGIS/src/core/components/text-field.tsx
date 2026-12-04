@@ -146,7 +146,7 @@ const TextField = forwardRef<HTMLInputElement, InputBaseProps>(
             </label>
           )}
           {forgotPassword && type === 'password' && (
-            <Link href="/auth/forgot-password" className="text-blue-500 text-sm font-normal">
+            <Link href="/forgot-password" className="text-blue-500 text-sm font-normal">
               Forgot Password ?
             </Link>
           )}

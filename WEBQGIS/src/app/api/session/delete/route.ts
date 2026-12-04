@@ -1,14 +1,10 @@
-'use server';
-
 import { NextResponse } from 'next/server';
 
-import { cookies } from 'next/headers';
-import { APP_SESSION_COOKIE_KEY } from '@/configs/cookies.config';
+import { clearSessionCookies } from '@/lib/auth/jwt';
 
 export async function POST() {
-  const cookieStore = await cookies();
-
-  cookieStore.delete(APP_SESSION_COOKIE_KEY);
+  await clearSessionCookies();
 
   return NextResponse.json({ message: 'Session deleted' });
 }
+

@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// Enums (PRD §3, §4, §7, §11)
+// ============================================================================
+
+enum RoleName {
+  ADMIN
+  PETUGAS
+  VIEWER
+}
+
+enum JenisAset {
+  GARDU_INDUK
+  PEMBANGKIT
+  TRANSMISI
+}
+
+enum StatusPermintaan {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+  DIBATALKAN
+}
+
+// ============================================================================
+// 1. Autentikasi, Peran & Keamanan Sesi
+// ============================================================================
+
+model Peran {
+  id       Int        @id @default(autoincrement())
+  nama     RoleName   @unique
+  pengguna Pengguna[]
+
+  @@map("peran")
+}
+
+model Pengguna {
+  id                  Int                   @id @default(autoincrement())
+  nama                String                @db.VarChar(150)
+  email               String                @unique @db.VarChar(150)
+  identitasLogin      String?               @unique @map("identitas_login") @db.VarChar(100)
+  sandiHash           String                @map("sandi_hash") @db.VarChar(255)
+  peranId             Int                   @map("peran_id")
+  aktif               Boolean               @default(true)
+  emailTerverifikasiPada DateTime?             @map("email_terverifikasi_pada")
+  wajibGantiSandi     Boolean               @default(false) @map("wajib_ganti_sandi")
+  loginTerakhirPada   DateTime?             @map("login_terakhir_pada")
+  dibuatPada          DateTime              @default(now()) @map("dibuat_pada")
+  diperbaruiPada      DateTime              @updatedAt @map("diperbarui_pada")
+
+  peran               Peran                 @relation(fields: [peranId], references: [id])
+  passwordResetTokens PasswordResetToken[]
+  auditLogs           AuditLog[]
+  penugasanPetugas    PenugasanPetugas[]
+  permintaanPerubahan PermintaanPerubahan[]
+  garduIndukUpdated   GarduInduk[]          @relation("GarduIndukUpdatedBy")
+  pembangkitUpdated   Pembangkit[]          @relation("PembangkitUpdatedBy")
+  transmisiUpdated    Transmisi[]           @relation("TransmisiUpdatedBy")
+
+  @@index([peranId])
+  @@map("pengguna")
+}
+
+model PasswordResetToken {
+  id         Int       @id @default(autoincrement())
+  penggunaId Int       @map("pengguna_id")
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt  DateTime  @map("expires_at")
+  usedAt     DateTime? @map("used_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  pengguna Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+
+  @@index([penggunaId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+// ============================================================================
+// 2. Referensi Wilayah & Master Kategori
+// ============================================================================
+
+model KabupatenKota {
+  id           Int           @id @default(autoincrement())
+  nama         String        @unique @db.VarChar(100)
+  batasWilayah BatasWilayah?
+  garduInduk   GarduInduk[]
+  pembangkit   Pembangkit[]
+
+  @@map("kabupaten_kota")
+}
+
+model BatasWilayah {
+  id              Int           @id @default(autoincrement())
+  kabupatenKotaId Int           @unique @map("kabupaten_kota_id")
+  geometri        Json
+  kabupatenKota   KabupatenKota @relation(fields: [kabupatenKotaId], references: [id], onDelete: Cascade)
+
+  @@map("batas_wilayah")
+}
+
+model JenisPembangkit {
+  id         Int          @id @default(autoincrement())
+  nama       String       @unique @db.VarChar(80)
+  aktif      Boolean      @default(true)
+  pembangkit Pembangkit[]
+
+  @@map("jenis_pembangkit")
+}
+
+model KategoriTegangan {
+  id         Int          @id @default(autoincrement())
+  nama       String       @unique @db.VarChar(60)
+  aktif      Boolean      @default(true)
+  garduInduk GarduInduk[]
+  transmisi  Transmisi[]
+
+  @@map("kategori_tegangan")
+}
+
+model StatusAset {
+  id         Int          @id @default(autoincrement())
+  nama       String       @unique @db.VarChar(60)
+  aktif      Boolean      @default(true)
+  garduInduk GarduInduk[]
+  pembangkit Pembangkit[]
+  transmisi  Transmisi[]
+
+  @@map("status_aset")
+}
+
+model SumberData {
+  id          Int          @id @default(autoincrement())
+  namaSumber  String       @map("nama_sumber") @db.VarChar(200)
+  tanggalData DateTime     @map("tanggal_data") @db.Date
+  garduInduk  GarduInduk[]
+  pembangkit  Pembangkit[]
+  transmisi   Transmisi[]
+
+  @@map("sumber_data")
+}
+
+// ============================================================================
+// 3. Aset Infrastruktur Kelistrikan & Lampiran
+// ============================================================================
+
+model GarduInduk {
+  id                  Int               @id @default(autoincrement())
+  nama                String            @db.VarChar(150)
+  kodeAset            String?           @unique @map("kode_aset") @db.VarChar(60)
+  kabupatenKotaId     Int               @map("kabupaten_kota_id")
+  keteranganLokasi    String?           @map("keterangan_lokasi") @db.Text
+  latitude            Decimal           @db.Decimal(10, 7)
+  longitude           Decimal           @db.Decimal(10, 7)
+  teganganId          Int?              @map("tegangan_id")
+  kapasitas           Decimal?          @db.Decimal(10, 2)
+  jumlahTransformator Int?              @map("jumlah_transformator")
+  statusId            Int               @map("status_id")
+  sumberId            Int               @map("sumber_id")
+  diperbaruiOlehId    Int?              @map("diperbarui_oleh_id")
+  dibuatPada          DateTime          @default(now()) @map("dibuat_pada")
+  diperbaruiPada      DateTime          @updatedAt @map("diperbarui_pada")
+  dihapusPada         DateTime?         @map("dihapus_pada")
+
+  kabupatenKota   KabupatenKota     @relation(fields: [kabupatenKotaId], references: [id])
+  tegangan        KategoriTegangan? @relation(fields: [teganganId], references: [id])
+  status          StatusAset        @relation(fields: [statusId], references: [id])
+  sumber          SumberData        @relation(fields: [sumberId], references: [id])
+  diperbaruiOleh  Pengguna?         @relation("GarduIndukUpdatedBy", fields: [diperbaruiOlehId], references: [id])
+  transmisiAsal   Transmisi[]       @relation("TransmisiGiAsal")
+  transmisiTujuan Transmisi[]       @relation("TransmisiGiTujuan")
+
+  @@index([kabupatenKotaId])
+  @@index([statusId])
+  @@map("gardu_induk")
+}
+
+model Pembangkit {
+  id                 Int             @id @default(autoincrement())
+  nama               String          @db.VarChar(150)
+  kodeAset           String?         @unique @map("kode_aset") @db.VarChar(60)
+  jenisId            Int             @map("jenis_id")
+  kabupatenKotaId    Int             @map("kabupaten_kota_id")
+  keteranganLokasi   String?         @map("keterangan_lokasi") @db.Text
+  latitude           Decimal         @db.Decimal(10, 7)
+  longitude          Decimal         @db.Decimal(10, 7)
+  kapasitasTerpasang Decimal?        @map("kapasitas_terpasang") @db.Decimal(10, 2)
+  jumlahUnit         Int?            @map("jumlah_unit")
+  tahunOperasi       Int?            @map("tahun_operasi")
+  statusId           Int             @map("status_id")
+  sumberId           Int             @map("sumber_id")
+  diperbaruiOlehId   Int?            @map("diperbarui_oleh_id")
+  dibuatPada         DateTime        @default(now()) @map("dibuat_pada")
+  diperbaruiPada     DateTime        @updatedAt @map("diperbarui_pada")
+  dihapusPada        DateTime?       @map("dihapus_pada")
+
+  jenis          JenisPembangkit @relation(fields: [jenisId], references: [id])
+  kabupatenKota  KabupatenKota   @relation(fields: [kabupatenKotaId], references: [id])
+  status         StatusAset      @relation(fields: [statusId], references: [id])
+  sumber         SumberData      @relation(fields: [sumberId], references: [id])
+  diperbaruiOleh Pengguna?       @relation("PembangkitUpdatedBy", fields: [diperbaruiOlehId], references: [id])
+
+  @@index([jenisId])
+  @@index([kabupatenKotaId])
+  @@index([statusId])
+  @@map("pembangkit")
+}
+
+model Transmisi {
+  id                Int               @id @default(autoincrement())
+  namaAtauIdentitas String            @map("nama_atau_identitas") @db.VarChar(180)
+  kodeAset          String?           @unique @map("kode_aset") @db.VarChar(60)
+  giAsalId          Int?              @map("gi_asal_id")
+  giTujuanId        Int?              @map("gi_tujuan_id")
+  teganganId        Int?              @map("tegangan_id")
+  panjangJalur      Decimal?          @map("panjang_jalur") @db.Decimal(10, 2)
+  jumlahSirkit      Int?              @map("jumlah_sirkit")
+  statusId          Int?              @map("status_id")
+  geometri          Json
+  sumberId          Int               @map("sumber_id")
+  diperbaruiOlehId  Int?              @map("diperbarui_oleh_id")
+  dibuatPada        DateTime          @default(now()) @map("dibuat_pada")
+  diperbaruiPada    DateTime          @updatedAt @map("diperbarui_pada")
+  dihapusPada       DateTime?         @map("dihapus_pada")
+
+  giAsal         GarduInduk?       @relation("TransmisiGiAsal", fields: [giAsalId], references: [id], onDelete: SetNull)
+  giTujuan       GarduInduk?       @relation("TransmisiGiTujuan", fields: [giTujuanId], references: [id], onDelete: SetNull)
+  tegangan       KategoriTegangan? @relation(fields: [teganganId], references: [id])
+  status         StatusAset?       @relation(fields: [statusId], references: [id])
+  sumber         SumberData        @relation(fields: [sumberId], references: [id])
+  diperbaruiOleh Pengguna?         @relation("TransmisiUpdatedBy", fields: [diperbaruiOlehId], references: [id])
+
+  @@index([giAsalId])
+  @@index([giTujuanId])
+  @@index([teganganId])
+  @@map("transmisi")
+}
+
+model DokumenPendukung {
+  id                     Int       @id @default(autoincrement())
+  jenisAset              JenisAset @map("jenis_aset")
+  asetId                 Int       @map("aset_id")
+  namaBerkas             String    @map("nama_berkas") @db.VarChar(255)
+  path                   String    @db.VarChar(500)
+  bolehDitampilkanViewer Boolean   @default(false) @map("boleh_ditampilkan_viewer")
+  dibuatPada             DateTime  @default(now()) @map("dibuat_pada")
+
+  @@index([jenisAset, asetId])
+  @@map("dokumen_pendukung")
+}
+
+// ============================================================================
+// 4. Tata Kelola, Audit & Konfigurasi
+// ============================================================================
+
+model AuditLog {
+  id         Int       @id @default(autoincrement())
+  penggunaId Int?      @map("pengguna_id")
+  aksi       String    @db.VarChar(50)
+  entitas    String    @db.VarChar(60)
+  entitasId  Int?      @map("entitas_id")
+  nilaiLama  Json?     @map("nilai_lama")
+  nilaiBaru  Json?     @map("nilai_baru")
+  ipAddress  String?   @map("ip_address") @db.VarChar(45)
+  waktu      DateTime  @default(now())
+
+  pengguna Pengguna? @relation(fields: [penggunaId], references: [id], onDelete: SetNull)
+
+  @@index([penggunaId])
+  @@index([waktu])
+  @@index([entitas, entitasId])
+  @@map("audit_log")
+}
+
+model Pengaturan {
+  kunci    String  @id @db.VarChar(100)
+  nilai    String? @db.Text
+  kelompok String  @db.VarChar(50)
+
+  @@map("pengaturan")
+}
+
+model PenugasanPetugas {
+  id         Int      @id @default(autoincrement())
+  penggunaId Int      @map("pengguna_id")
+  cakupan    Json
+  pengguna   Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+
+  @@index([penggunaId])
+  @@map("penugasan_petugas")
+}
+
+model PermintaanPerubahan {
+  id             Int              @id @default(autoincrement())
+  pengajuId      Int              @map("pengaju_id")
+  status         StatusPermintaan @default(MENUNGGU)
+  payload        Json
+  dibuatPada     DateTime         @default(now()) @map("dibuat_pada")
+  diperbaruiPada DateTime         @updatedAt @map("diperbarui_pada")
+
+  pengaju Pengguna @relation(fields: [pengajuId], references: [id], onDelete: Cascade)
+
+  @@index([pengajuId])
+  @@index([status])
+  @@map("permintaan_perubahan")
+}
