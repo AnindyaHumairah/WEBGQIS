@@ -1,0 +1,1 @@
+{ "theme": "base", "themeVariables": { "primaryColor": "#E8F1FA", "primaryBorderColor": "#0B5EA8", "primaryTextColor": "#1F2933", "lineColor": "#44546A", "fontFamily": "Arial, sans-serif", "fontSize": "15px" }, "flowchart": { "htmlLabels": true, "curve": "basis" } }

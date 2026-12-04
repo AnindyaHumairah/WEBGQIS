@@ -1,0 +1,17 @@
+stateDiagram-v2
+    [*] --> Draf: Petugas/Admin mulai input
+    Draf --> Tersimpan: Validasi lolos
+    Draf --> Draf: Validasi gagal (perbaiki)
+    Tersimpan --> MenungguPersetujuan: Perubahan Petugas<br/>(jika persetujuan diterapkan - TBD, Fase 2)
+    MenungguPersetujuan --> Tersimpan: Admin menyetujui
+    MenungguPersetujuan --> Ditolak: Admin menolak
+    Ditolak --> Draf: Petugas merevisi
+    Tersimpan --> Tersimpan: Ubah data
+    Tersimpan --> Terhapus: Hapus (soft delete - TBD)
+    Terhapus --> Tersimpan: Pulihkan (Admin - usulan)
+    Terhapus --> [*]: Hapus permanen terbatas - TBD
+    note right of Tersimpan
+        Status operasional aset (kategori STATUS_ASET)
+        bersifat atribut terpisah dan dikonfigurasi
+        oleh Admin - nilai final TBD
+    end note

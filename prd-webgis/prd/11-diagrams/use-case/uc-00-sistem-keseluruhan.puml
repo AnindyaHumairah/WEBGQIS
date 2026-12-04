@@ -1,0 +1,77 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam actorBorderColor #0B5EA8
+skinparam actorBackgroundColor #E8F1FA
+skinparam usecaseBorderColor #0B5EA8
+skinparam usecaseBackgroundColor #F4F9FD
+skinparam rectangleBorderColor #0B5EA8
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam ArrowColor #333333
+skinparam packageBorderColor #8A8A8A
+
+title Use Case Diagram — ACEH POWER MAP (Sistem Keseluruhan)
+
+actor "Pengguna\n(abstrak)" as Pengguna
+actor "Viewer" as Viewer
+actor "Petugas" as Petugas
+actor "Admin" as Admin
+Viewer -up-|> Pengguna
+Petugas -up-|> Pengguna
+Admin -up-|> Pengguna
+
+rectangle "ACEH POWER MAP (WebGIS)" {
+  package "Umum (semua role)" {
+    usecase "UC-001\nLogin" as UC001
+    usecase "UC-002\nLogout" as UC002
+    usecase "UC-003\nLihat Dashboard" as UC003
+    usecase "UC-004\nLihat Peta WebGIS" as UC004
+    usecase "UC-005\nLihat Detail Objek" as UC005
+    usecase "UC-006\nCari & Filter Data" as UC006
+    usecase "UC-017\nLihat Laporan" as UC017
+    usecase "UC-018\nUnduh Laporan" as UC018
+  }
+  package "Pengelolaan Data (Admin & Petugas)" {
+    usecase "UC-007\nKelola Gardu Induk" as UC007
+    usecase "UC-008\nKelola Pembangkit" as UC008
+    usecase "UC-009\nKelola Transmisi" as UC009
+    usecase "UC-019\nLihat Aktivitas / Audit" as UC019
+  }
+  package "Administrasi (khusus Admin)" {
+    usecase "UC-014\nKelola Pengguna" as UC014
+    usecase "UC-016\nKonfigurasi Sistem" as UC016
+  }
+}
+
+Pengguna --> UC001
+Pengguna --> UC002
+Pengguna --> UC003
+Pengguna --> UC004
+Pengguna --> UC017
+Petugas --> UC007
+Petugas --> UC008
+Petugas --> UC009
+Petugas --> UC019
+Admin --> UC007
+Admin --> UC008
+Admin --> UC009
+Admin --> UC019
+Admin --> UC014
+Admin --> UC016
+
+UC004 .> UC005 : <<include>>
+UC006 .> UC004 : <<extend>>
+UC018 .> UC017 : <<extend>>
+
+note right of Viewer
+  Login Viewer: kebijakan ditetapkan
+  kemudian (TBD). Viewer hanya membaca.
+end note
+note left of Petugas
+  Tambah/ubah "sesuai tugas";
+  persetujuan Admin = TBD.
+end note
+@enduml

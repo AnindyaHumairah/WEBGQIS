@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam actorBorderColor #0B5EA8
+skinparam actorBackgroundColor #E8F1FA
+skinparam usecaseBorderColor #0B5EA8
+skinparam usecaseBackgroundColor #F4F9FD
+skinparam rectangleBorderColor #0B5EA8
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam ArrowColor #333333
+skinparam packageBorderColor #8A8A8A
+
+title Use Case — Autentikasi & Otorisasi
+
+actor "Admin" as Admin
+actor "Petugas" as Petugas
+actor "Viewer" as Viewer
+
+rectangle "Modul Autentikasi (FR-AUTH)" {
+  usecase "UC-001\nLogin" as UC001
+  usecase "UC-002\nLogout" as UC002
+  usecase "Periksa Identitas\n& Status Akun" as UCV
+  usecase "Tentukan Role\n& Arahkan ke Dashboard" as UCR
+  usecase "Akhiri Sesi\n(timeout - TBD)" as UCT
+  usecase "Akses Tanpa Login\n(jika kebijakan mengizinkan)" as UCG
+  usecase "Tolak Akses\n(403 / redirect login)" as UCD
+}
+
+Admin --> UC001
+Petugas --> UC001
+Viewer --> UC001
+Admin --> UC002
+Petugas --> UC002
+Viewer --> UC002
+Viewer --> UCG
+
+UC001 ..> UCV : <<include>>
+UC001 ..> UCR : <<include>>
+UC002 <.. UCT : <<extend>>
+UC001 <.. UCD : <<extend>>
+UC001 <.. UCG : <<extend>>
+
+note bottom of UCG
+  FR-AUTH-005 [TBD]:
+  kebijakan login Viewer
+  belum ditetapkan PLN.
+end note
+@enduml

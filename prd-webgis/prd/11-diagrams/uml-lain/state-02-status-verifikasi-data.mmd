@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> BelumLengkap: Data disimpan dengan atribut wajib minimal
+    BelumLengkap --> Lengkap: Semua atribut yang disyaratkan terisi
+    Lengkap --> BelumLengkap: Atribut dikosongkan / aturan baru
+    Lengkap --> PerluDiperiksa: Koordinat/geometri ragu atau potensi duplikat
+    BelumLengkap --> PerluDiperiksa: Ditandai validasi
+    PerluDiperiksa --> TerverifikasiSumber: Dicocokkan dengan sumber resmi PLN
+    TerverifikasiSumber --> PerluDiperbarui: Melewati batas usia data (TBD) - Fase 3
+    PerluDiperbarui --> TerverifikasiSumber: Data diperbarui
+    TerverifikasiSumber --> [*]
+    note left of PerluDiperiksa
+        Muncul pada dashboard sebagai
+        "data belum lengkap / menunggu pemeriksaan"
+    end note

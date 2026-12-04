@@ -1,0 +1,31 @@
+flowchart LR
+    ROOT([ACEH POWER MAP]) --> PUB[Landing / Login]
+    PUB --> DASH[Dashboard<br/>sesuai role]
+    DASH --> MAPM[Peta WebGIS]
+    DASH --> INF[Data Infrastruktur]
+    DASH --> RPT[Laporan]
+    DASH --> ADM[Administrasi - Admin]
+    MAPM --> M1[Layer & legenda]
+    MAPM --> M2[Popup & detail objek]
+    MAPM --> M3[Pencarian objek]
+    INF --> GI[Gardu Induk]
+    INF --> PB[Pembangkit]
+    INF --> TR[Transmisi]
+    GI --> GI1[Daftar / cari]
+    GI --> GI2[Detail]
+    GI --> GI3[Tambah / Ubah / Hapus<br/>Admin & Petugas]
+    PB --> PB1[Daftar / cari]
+    PB --> PB2[Detail]
+    PB --> PB3[Tambah / Ubah / Hapus<br/>Admin & Petugas]
+    TR --> TR1[Daftar / cari]
+    TR --> TR2[Detail]
+    TR --> TR3[Tambah / Ubah / Hapus + geometri<br/>Admin & Petugas]
+    RPT --> R1[Rekap & filter]
+    RPT --> R2[Unduh / ekspor]
+    ADM --> A1[Pengguna & role]
+    ADM --> A2[Konfigurasi Sistem]
+    ADM --> A3[Aktivitas / Audit log]
+    classDef admin fill:#FFF3CD,stroke:#B8860B
+    classDef edit fill:#E8F1FA,stroke:#0B5EA8
+    class ADM,A1,A2,A3 admin
+    class GI3,PB3,TR3 edit

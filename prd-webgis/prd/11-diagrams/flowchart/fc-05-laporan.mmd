@@ -1,0 +1,25 @@
+flowchart TD
+    A([Pengguna membuka menu Laporan]) --> B{Role berhak melihat laporan?<br/>Admin: Ya; Petugas/Viewer: sesuai izin - TBD}
+    B -- Tidak --> B1[Tolak akses 403 + catat] --> Z([Selesai])
+    B -- Ya --> C[Tampilkan rekap data infrastruktur<br/>sesuai cakupan role]
+    C --> D{Ada data?}
+    D -- Tidak --> D1[Empty state: belum ada data pada filter ini]
+    D -- Ya --> E
+    D1 --> F
+    E[Tampilkan tabel & ringkasan] --> F{Aksi pengguna}
+    F -- Terapkan filter --> G[Pilih kategori / wilayah / periode - sesuai konfigurasi] --> H[Validasi filter] --> I{Valid?}
+    I -- Tidak --> I1[Pesan validasi, mis. periode tidak logis] --> G
+    I -- Ya --> C
+    F -- Unduh --> J{Boleh mengunduh?}
+    J -- Tidak --> J1[Tombol unduh tidak tersedia] --> F
+    J -- Ya --> K[Susun berkas - format TBD]
+    K --> L{Berhasil?}
+    L -- Ya --> M[Berkas terunduh + catat aktivitas unduh]
+    L -- Tidak --> L1[Pesan galat + coba lagi]
+    M --> F
+    L1 --> F
+    F -- Selesai --> Z
+    classDef start fill:#0B5EA8,color:#fff,stroke:#0B5EA8
+    classDef err fill:#FDECEA,stroke:#C62828
+    class A,Z start
+    class B1,I1,L1 err

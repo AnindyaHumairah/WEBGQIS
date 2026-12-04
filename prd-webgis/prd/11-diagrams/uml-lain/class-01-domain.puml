@@ -1,0 +1,159 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam classBorderColor #0B5EA8
+skinparam classBackgroundColor #F4F9FD
+skinparam componentBorderColor #0B5EA8
+skinparam componentBackgroundColor #F4F9FD
+skinparam nodeBorderColor #0B5EA8
+skinparam nodeBackgroundColor #F4F9FD
+skinparam activityBorderColor #0B5EA8
+skinparam activityBackgroundColor #F4F9FD
+skinparam ArrowColor #333333
+
+title Class Diagram (Model Domain Konseptual) — ACEH POWER MAP [ASUMSI]
+
+class Peran {
+  +id: int
+  +nama: string <<Admin | Petugas | Viewer>>
+}
+
+class Pengguna {
+  +id: int
+  +nama: string
+  +identitas_login: string
+  +sandi_hash: string
+  +aktif: boolean
+  +dibuat_pada: datetime
+}
+
+class PenugasanPetugas <<TBD>> {
+  +id: int
+  +cakupan: string
+}
+
+abstract class AsetInfrastruktur <<konseptual>> {
+  +id: int
+  +nama: string
+  +kode_aset: string [opsional]
+  +diperbarui_pada: datetime
+  +dihapus_pada: datetime [soft delete - TBD]
+  +status_kelengkapan: string
+}
+
+class GarduInduk {
+  +keterangan_lokasi: string
+  +latitude: decimal
+  +longitude: decimal
+  +kapasitas: decimal [opsional]
+  +jumlah_transformator: int [opsional]
+}
+
+class Pembangkit {
+  +keterangan_lokasi: string
+  +latitude: decimal
+  +longitude: decimal
+  +kapasitas_terpasang: decimal [opsional]
+  +jumlah_unit: int [opsional]
+  +tahun_operasi: int [opsional]
+}
+
+class Transmisi {
+  +panjang_jalur: decimal [opsional]
+  +jumlah_sirkit: int [opsional]
+  +geometri: GeoJSON <<LineString/MultiLineString>>
+}
+
+class KabupatenKota {
+  +id: int
+  +nama: string
+}
+
+class BatasWilayah {
+  +id: int
+  +geometri: GeoJSON <<Polygon/MultiPolygon>>
+}
+
+class JenisPembangkit {
+  +id: int
+  +nama: string
+}
+
+class KategoriTegangan {
+  +id: int
+  +nama: string
+}
+
+class StatusAset {
+  +id: int
+  +nama: string
+}
+
+class SumberData {
+  +id: int
+  +nama_sumber: string
+  +tanggal_data: date
+}
+
+class DokumenPendukung {
+  +id: int
+  +jenis_aset: string
+  +aset_id: int
+  +nama_berkas: string
+  +path: string
+  +boleh_ditampilkan_viewer: boolean <<TBD>>
+}
+
+class AuditLog {
+  +id: int
+  +aksi: string
+  +entitas: string
+  +entitas_id: int
+  +nilai_lama: json <<Fase 2>>
+  +nilai_baru: json <<Fase 2>>
+  +waktu: datetime
+}
+
+class Pengaturan {
+  +kunci: string
+  +nilai: string
+  +kelompok: string
+}
+
+class PermintaanPerubahan <<Fase 2, TBD>> {
+  +id: int
+  +status: string
+  +payload: json
+}
+
+AsetInfrastruktur <|-- GarduInduk
+AsetInfrastruktur <|-- Pembangkit
+AsetInfrastruktur <|-- Transmisi
+
+Peran "1" -- "0..*" Pengguna : memiliki
+Pengguna "1" -- "0..*" AuditLog : mencatat
+Pengguna "1" -- "0..*" PenugasanPetugas : ditugaskan
+Pengguna "1" -- "0..*" PermintaanPerubahan : mengajukan
+
+KabupatenKota "1" -- "0..1" BatasWilayah : memiliki
+KabupatenKota "1" -- "0..*" GarduInduk : berlokasi di
+KabupatenKota "1" -- "0..*" Pembangkit : berlokasi di
+
+JenisPembangkit "1" -- "0..*" Pembangkit : mengategorikan
+KategoriTegangan "0..1" -- "0..*" GarduInduk : tegangan operasi
+KategoriTegangan "0..1" -- "0..*" Transmisi : tegangan
+StatusAset "1" -- "0..*" AsetInfrastruktur : berstatus
+SumberData "1" -- "0..*" AsetInfrastruktur : bersumber dari
+AsetInfrastruktur "1" -- "0..*" DokumenPendukung : dilampiri
+
+GarduInduk "0..1" -- "0..*" Transmisi : GI asal
+GarduInduk "0..1" -- "0..*" Transmisi : GI tujuan
+
+note bottom of AsetInfrastruktur
+  Seluruh nama kelas & tipe data bersifat
+  model domain konseptual [ASUMSI].
+  Atribut resmi menunggu konfirmasi PLN (PDF §12).
+end note
+@enduml

@@ -1,0 +1,21 @@
+flowchart TD
+    A([Admin membuka menu Pengguna]) --> B[Daftar pengguna: cari, filter role/status]
+    B --> C{Pilih aksi}
+    C -- Tambah akun --> D[Isi nama, identitas login, role, sandi awal<br/>kebijakan sandi TBD]
+    D --> E{Valid dan identitas unik?}
+    E -- Tidak --> E1[Galat: kolom tidak valid / identitas sudah dipakai] --> D
+    E -- Ya --> F[Simpan akun - sandi disimpan ter-hash] --> L
+    C -- Ubah akun / role --> G[Ubah data atau tetapkan role]
+    G --> H{Mengubah role Admin terakhir<br/>atau akun sendiri?}
+    H -- Ya --> H1[Tolak: minimal satu Admin aktif harus ada] --> B
+    H -- Tidak --> I[Simpan perubahan] --> L
+    C -- Aktif / nonaktifkan --> J{Akun sendiri atau Admin aktif terakhir?}
+    J -- Ya --> H1
+    J -- Tidak --> K[Ubah status akun; sesi akun nonaktif diakhiri] --> L
+    C -- Reset sandi --> R[Konfirmasi reset] --> S[Buat sandi sementara / tautan reset - mekanisme TBD] --> T[Wajib ganti sandi saat login berikutnya - usulan] --> L
+    C -- Tetapkan penugasan Petugas --> P[Pilih cakupan penugasan - TBD] --> L
+    L[Catat aktivitas ke audit log] --> M[Tampilkan konfirmasi] --> B
+    classDef start fill:#0B5EA8,color:#fff,stroke:#0B5EA8
+    classDef err fill:#FDECEA,stroke:#C62828
+    class A start
+    class E1,H1 err

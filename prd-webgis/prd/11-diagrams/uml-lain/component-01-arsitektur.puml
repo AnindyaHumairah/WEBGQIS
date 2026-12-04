@@ -1,0 +1,69 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam classBorderColor #0B5EA8
+skinparam classBackgroundColor #F4F9FD
+skinparam componentBorderColor #0B5EA8
+skinparam componentBackgroundColor #F4F9FD
+skinparam nodeBorderColor #0B5EA8
+skinparam nodeBackgroundColor #F4F9FD
+skinparam activityBorderColor #0B5EA8
+skinparam activityBackgroundColor #F4F9FD
+skinparam ArrowColor #333333
+
+title Component Diagram — Arsitektur Sistem ACEH POWER MAP
+
+package "Browser Pengguna (Klien)" {
+  component "Antarmuka Web\n(Bootstrap 5.3 + JavaScript)" as UI
+  component "Komponen Peta Interaktif\n(Leaflet.js)" as Leaflet
+}
+
+package "Server Aplikasi (PHP Native)" {
+  component "Modul Autentikasi &\nOtorisasi RBAC" as Auth
+  component "Modul Dashboard &\nLaporan" as DashRpt
+  component "Modul Pengelolaan Infrastruktur\n(GI, Pembangkit, Transmisi)" as Infra
+  component "Modul Validasi Data &\nPenyaringan Visibilitas" as Val
+  component "Modul Manajemen Pengguna &\nKonfigurasi Sistem" as AdmCfg
+  component "Modul Layanan GeoJSON\n(Batas Wilayah & Aset)" as GeoSvc
+  component "Modul Audit Log" as Audit
+}
+
+package "Penyimpanan Data" {
+  database "Basis Data\nMySQL" as DB
+  folder "Penyimpanan Berkas\n(Dokumentasi & Logo)\n[ASUMSI]" as FS
+}
+
+cloud "Layanan Eksternal" {
+  component "OpenStreetMap\nTile Server" as OSM
+}
+
+UI --> Auth : Login / Sesi
+UI --> DashRpt : Dashboard & Laporan
+UI --> Infra : CRUD Aset
+UI --> AdmCfg : Pengguna & Konfigurasi (Admin)
+Leaflet --> GeoSvc : Muat GeoJSON (HTTP/JSON)
+Leaflet --> OSM : Muat Tile Peta Dasar (HTTPS)
+
+Infra --> Val : Validasi atribut, koordinat,\ngeometri, duplikasi
+Infra --> Audit : Catat perubahan
+AdmCfg --> Audit : Catat perubahan
+Auth --> Audit : Catat login/logout/tolak akses
+GeoSvc --> Val : Filter atribut sesuai role
+
+Auth --> DB
+DashRpt --> DB
+Infra --> DB
+AdmCfg --> DB
+GeoSvc --> DB
+Audit --> DB
+Infra --> FS : Unggah/unduh dokumentasi
+AdmCfg --> FS : Simpan logo/favicon
+
+note bottom of AdmCfg
+  Konfigurasi teknis (koneksi DB, password server,
+  secret key) dikelola di sisi server,
+  bukan melalui formulir Admin (PDF §8).
+end note
+@enduml

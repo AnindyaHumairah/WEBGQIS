@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor P as Petugas / Admin
+    participant B as Browser (Leaflet + form)
+    participant S as Server PHP Native
+    participant V as Modul Validasi
+    participant D as MySQL
+    P->>B: Isi formulir aset (atribut + koordinat/geometri)
+    B->>B: Validasi dasar sisi klien
+    B->>S: POST data aset (+ berkas dokumentasi opsional)
+    S->>S: Periksa sesi & role (RBAC)
+    alt Tidak berwenang
+        S-->>B: 403 Ditolak
+    else Berwenang
+        S->>V: Validasi kelengkapan, format, koordinat/geometri, duplikasi
+        V->>D: Cek duplikasi (nama / kode aset / lokasi)
+        D-->>V: Hasil
+        alt Tidak valid
+            V-->>S: Daftar galat
+            S-->>B: 422 + galat per kolom
+        else Valid
+            opt Persetujuan Admin diterapkan (Fase 2, TBD)
+                S->>D: Simpan sebagai permintaan perubahan (menunggu)
+            end
+            S->>D: Simpan aset + sumber data + waktu pembaruan
+            S->>D: Catat aktivitas (audit log)
+            D-->>S: OK
+            S-->>B: Sukses + data tersimpan
+            B-->>P: Notifikasi sukses
+        end
+    end

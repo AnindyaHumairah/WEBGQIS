@@ -1,0 +1,47 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam actorBorderColor #0B5EA8
+skinparam actorBackgroundColor #E8F1FA
+skinparam usecaseBorderColor #0B5EA8
+skinparam usecaseBackgroundColor #F4F9FD
+skinparam rectangleBorderColor #0B5EA8
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam ArrowColor #333333
+skinparam packageBorderColor #8A8A8A
+
+title Use Case — Peta WebGIS
+
+actor "Admin" as Admin
+actor "Petugas" as Petugas
+actor "Viewer" as Viewer
+actor "OpenStreetMap\n(layanan tile)" as OSM <<sistem eksternal>>
+
+rectangle "Modul Peta (FR-MAP)" {
+  usecase "UC-004\nLihat Peta Aceh" as UC004
+  usecase "Tampilkan Peta Dasar\n& Batas Administrasi" as UCB
+  usecase "Tampilkan Layer\nGI / Pembangkit / Transmisi" as UCLY
+  usecase "Aktif/Nonaktifkan Layer\n& Lihat Legenda" as UCT
+  usecase "UC-005\nLihat Detail Objek\n(popup / panel)" as UC005
+  usecase "UC-006\nCari Objek di Peta" as UC006
+  usecase "Filter Spasial &\nPencarian Lanjutan\n(Fase 2)" as UCF
+  usecase "Pilih Koordinat\ndi Peta (saat input data)" as UCK
+}
+
+Admin --> UC004
+Petugas --> UC004
+Viewer --> UC004
+Petugas --> UCK
+Admin --> UCK
+UCB -- OSM
+
+UC004 ..> UCB : <<include>>
+UC004 ..> UCLY : <<include>>
+UC004 <.. UCT : <<extend>>
+UC004 <.. UC005 : <<extend>>
+UC004 <.. UC006 : <<extend>>
+UC006 <.. UCF : <<extend>>
+@enduml

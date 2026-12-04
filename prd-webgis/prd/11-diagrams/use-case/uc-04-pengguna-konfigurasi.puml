@@ -1,0 +1,57 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam actorBorderColor #0B5EA8
+skinparam actorBackgroundColor #E8F1FA
+skinparam usecaseBorderColor #0B5EA8
+skinparam usecaseBackgroundColor #F4F9FD
+skinparam rectangleBorderColor #0B5EA8
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam ArrowColor #333333
+skinparam packageBorderColor #8A8A8A
+
+title Use Case — Manajemen Pengguna & Konfigurasi Sistem (khusus Admin)
+
+actor "Admin" as Admin
+actor "Developer /\nAdministrator Server" as Dev <<di luar aplikasi>>
+
+rectangle "Modul Pengguna & Konfigurasi (FR-USR / FR-CFG)" {
+  usecase "UC-014\nKelola Akun Pengguna" as UC014
+  usecase "Tambah Akun" as UCA
+  usecase "Ubah Akun &\nTetapkan Role" as UCE
+  usecase "Aktif / Nonaktifkan Akun" as UCN
+  usecase "UC-015\nReset Sandi" as UC015
+  usecase "Tetapkan Penugasan Petugas\n(TBD)" as UCP
+  usecase "UC-016\nKonfigurasi Sistem" as UC016
+  usecase "Atur Identitas &\nTampilan Aplikasi" as UCI
+  usecase "Atur Peta\n(peta dasar, pusat, zoom,\nsimbol, legenda)" as UCM
+  usecase "Atur Kategori Data\n(jenis pembangkit, tegangan, status)" as UCC
+  usecase "Atur Format Laporan" as UCR
+  usecase "UC-020\nMode Pemeliharaan &\nPesan Pemberitahuan" as UC020
+  usecase "Konfigurasi Teknis\n(DB, secret, server)" as UCT
+}
+
+Admin --> UC014
+Admin --> UC016
+Dev --> UCT
+
+UC014 <.. UCA : <<extend>>
+UC014 <.. UCE : <<extend>>
+UC014 <.. UCN : <<extend>>
+UC014 <.. UC015 : <<extend>>
+UC014 <.. UCP : <<extend>>
+UC016 <.. UCI : <<extend>>
+UC016 <.. UCM : <<extend>>
+UC016 <.. UCC : <<extend>>
+UC016 <.. UCR : <<extend>>
+UC016 <.. UC020 : <<extend>>
+
+note bottom of UCT
+  Tidak tersedia sebagai formulir Admin
+  (PDF §8). Dikelola developer /
+  administrator server.
+end note
+@enduml

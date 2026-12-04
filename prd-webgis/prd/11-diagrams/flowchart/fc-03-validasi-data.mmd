@@ -1,0 +1,33 @@
+flowchart TD
+    A([Data dikirim dari formulir]) --> B{Atribut wajib terisi<br/>dan format benar?}
+    B -- Tidak --> B1[Galat: kolom wajib / format tidak valid]
+    B -- Ya --> C{Aset bertitik<br/>GI / Pembangkit?}
+    C -- Ya --> D{Latitude/longitude numerik<br/>dan di dalam batas Aceh?}
+    D -- Tidak --> D1[Galat: koordinat di luar wilayah / tidak valid]
+    D -- Ya --> D2{Titik berada pada lokasi aset yang benar?<br/>diverifikasi terhadap sumber resmi}
+    D2 -- Tidak/ragu --> D3[Tandai: perlu diperiksa]
+    D2 -- Ya --> F
+    C -- Tidak, Transmisi --> E{Geometri LineString/MultiLineString valid<br/>min. 2 titik, tidak kosong?}
+    E -- Tidak --> E1[Galat: geometri tidak valid]
+    E -- Ya --> E2{Mengikuti jalur sebenarnya,<br/>bukan garis perkiraan antarkota?}
+    E2 -- Tidak/ragu --> D3
+    E2 -- Ya --> E3{GI asal & tujuan<br/>konsisten dengan ujung jalur?}
+    E3 -- Tidak --> D3
+    E3 -- Ya --> F
+    D3 --> F{Cek duplikasi:<br/>nama/kode aset/lokasi sama?}
+    F -- Duplikat --> F1[Galat/peringatan: data duplikat<br/>tampilkan aset yang bentrok]
+    F -- Unik --> G{Sumber data & waktu pembaruan tercatat?}
+    G -- Tidak --> G1[Galat: sumber wajib diisi]
+    G -- Ya --> H[Hitung status kelengkapan<br/>lengkap / belum lengkap]
+    H --> I([Lolos validasi: simpan])
+    B1 --> Z([Kembali ke formulir])
+    D1 --> Z
+    E1 --> Z
+    F1 --> Z
+    G1 --> Z
+    classDef start fill:#0B5EA8,color:#fff,stroke:#0B5EA8
+    classDef err fill:#FDECEA,stroke:#C62828
+    classDef warn fill:#FFF8E1,stroke:#F9A825
+    class A,I,Z start
+    class B1,D1,E1,F1,G1 err
+    class D3 warn

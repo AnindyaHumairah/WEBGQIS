@@ -1,0 +1,50 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam actorBorderColor #0B5EA8
+skinparam actorBackgroundColor #E8F1FA
+skinparam usecaseBorderColor #0B5EA8
+skinparam usecaseBackgroundColor #F4F9FD
+skinparam rectangleBorderColor #0B5EA8
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam ArrowColor #333333
+skinparam packageBorderColor #8A8A8A
+
+title Use Case — Laporan & Audit Aktivitas
+
+actor "Admin" as Admin
+actor "Petugas" as Petugas
+actor "Viewer" as Viewer
+
+rectangle "Modul Laporan & Audit (FR-RPT / FR-AUD)" {
+  usecase "UC-017\nLihat Rekap Laporan" as UC017
+  usecase "Filter Laporan\n(kategori, wilayah, periode)" as UCF
+  usecase "UC-018\nUnduh / Ekspor Laporan\n(format TBD)" as UC018
+  usecase "Periksa Hak Akses\nLaporan" as UCH
+  usecase "UC-019\nLihat Aktivitas Terbaru" as UC019
+  usecase "Lihat Riwayat Perubahan\n(Fase 2)" as UCR
+  usecase "Terima Notifikasi Data\nPerlu Diperbarui (Fase 3)" as UCN
+}
+
+Admin --> UC017
+Petugas --> UC017
+Viewer --> UC017
+Admin --> UC019
+Petugas --> UC019
+Admin --> UCR
+Admin --> UCN
+Petugas --> UCN
+
+UC017 ..> UCH : <<include>>
+UC017 <.. UCF : <<extend>>
+UC017 <.. UC018 : <<extend>>
+UC019 <.. UCR : <<extend>>
+
+note bottom of UCH
+  Laporan: Admin = Ya;
+  Petugas/Viewer = "sesuai izin" (TBD).
+end note
+@enduml

@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor U as Pengguna
+    participant B as Browser (Bootstrap + JS)
+    participant S as Server PHP Native
+    participant D as MySQL
+    U->>B: Buka halaman Login
+    B->>S: GET /login
+    S-->>B: Form login (+ token CSRF - usulan)
+    U->>B: Isi identitas & sandi, kirim
+    B->>S: POST kredensial
+    S->>S: Validasi input
+    S->>D: Cari pengguna berdasarkan identitas
+    D-->>S: Data pengguna (hash sandi, role, status)
+    alt Kredensial salah / pengguna tidak ada
+        S->>D: Catat percobaan gagal (audit log)
+        S-->>B: Pesan galat generik
+    else Akun nonaktif
+        S-->>B: Pesan akun dinonaktifkan
+    else Berhasil
+        S->>S: Verifikasi hash sandi, buat sesi, simpan role
+        S->>D: Catat login (audit log)
+        S-->>B: Redirect ke Dashboard sesuai role
+        B->>S: GET /dashboard
+        S-->>B: Dashboard (Admin / Petugas / Viewer)
+    end

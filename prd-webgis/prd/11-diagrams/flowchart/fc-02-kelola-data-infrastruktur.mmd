@@ -1,0 +1,32 @@
+flowchart TD
+    A([Admin / Petugas membuka menu GI / Pembangkit / Transmisi]) --> B[Daftar aset: cari, filter, urut]
+    B --> C{Pilih aksi}
+    C -- Lihat detail --> D[Tampilkan detail aset] --> B
+    C -- Tambah --> E[Buka formulir tambah]
+    C -- Ubah --> F[Buka formulir ubah<br/>terisi data saat ini]
+    C -- Hapus --> X{Peran berwenang menghapus?<br/>Terbatas - TBD}
+    X -- Tidak --> X1[Tolak: tombol hapus tidak tersedia / 403] --> B
+    X -- Ya --> X2[Konfirmasi hapus]
+    X2 --> X3{Dikonfirmasi?}
+    X3 -- Tidak --> B
+    X3 -- Ya --> X4[Hapus - soft delete disarankan, TBD] --> L
+    E --> G[Isi atribut + koordinat/geometri + sumber data]
+    F --> G
+    G --> G1{Aset Transmisi?}
+    G1 -- Ya --> G2[Input / ubah geometri jalur<br/>lihat alur geometri] --> H
+    G1 -- Tidak --> G3[Pilih koordinat di peta atau isi lat/long] --> H
+    H[Opsional: unggah dokumentasi pendukung] --> I[Kirim formulir]
+    I --> J[Validasi sisi server<br/>kelengkapan, format, koordinat, geometri, duplikasi<br/>lihat fc-03]
+    J --> K{Valid?}
+    K -- Tidak --> K1[Tampilkan galat per kolom<br/>data tidak disimpan] --> G
+    K -- Ya --> N{Perubahan Petugas perlu<br/>persetujuan Admin? - TBD, Fase 2}
+    N -- Ya --> N1[Simpan sebagai permintaan perubahan<br/>status: menunggu persetujuan] --> N2[Admin meninjau] --> N3{Disetujui?}
+    N3 -- Tidak --> N4[Tolak + alasan, beri tahu Petugas] --> L
+    N3 -- Ya --> O
+    N -- Tidak --> O[Simpan data + sumber + waktu pembaruan]
+    O --> L[Catat aktivitas ke audit log]
+    L --> P[Tampilkan konfirmasi sukses] --> B
+    classDef start fill:#0B5EA8,color:#fff,stroke:#0B5EA8
+    classDef err fill:#FDECEA,stroke:#C62828
+    class A start
+    class K1,X1,N4 err

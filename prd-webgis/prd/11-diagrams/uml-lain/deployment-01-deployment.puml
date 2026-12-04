@@ -1,0 +1,51 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam classBorderColor #0B5EA8
+skinparam classBackgroundColor #F4F9FD
+skinparam componentBorderColor #0B5EA8
+skinparam componentBackgroundColor #F4F9FD
+skinparam nodeBorderColor #0B5EA8
+skinparam nodeBackgroundColor #F4F9FD
+skinparam activityBorderColor #0B5EA8
+skinparam activityBackgroundColor #F4F9FD
+skinparam ArrowColor #333333
+
+title Deployment Diagram — ACEH POWER MAP [Topologi Hosting: TBD]
+
+node "Perangkat Pengguna\n(Desktop / Laptop / Tablet)" {
+  artifact "Web Browser Modern" as Browser
+}
+
+node "Server Aplikasi Web\n[Lingkungan Hosting: TBD\nOn-Premise PLN / Cloud]" {
+  node "Web Server\n(Apache / Nginx) [ASUMSI]" {
+    artifact "Aplikasi PHP Native\nACEH POWER MAP" as App
+  }
+  folder "Berkas Konfigurasi Teknis\n(Koneksi DB, Secret Key)\nDikelola Admin Server" as EnvCfg
+  folder "Direktori Unggahan\n(Dokumentasi Aset, Logo)" as Uploads
+}
+
+node "Server Basis Data\n[Terpisah / Gabung: TBD]" {
+  database "MySQL\n(Data Aset, Spasial GeoJSON,\nPengguna, Konfigurasi, Audit)" as MySQL
+}
+
+cloud "Internet / Jaringan Eksternal" {
+  node "OpenStreetMap Tile Server" {
+    artifact "Peta Dasar (OSM Tiles)" as OSM
+  }
+}
+
+Browser --> App : HTTPS [ASUMSI]\n(HTML, JS, JSON/GeoJSON)
+Browser --> OSM : HTTPS\n(Permintaan Tile Peta)
+App --> MySQL : Koneksi DB Internal\n(SQL)
+App ..> EnvCfg : Membaca konfigurasi teknis
+App --> Uploads : Baca/Tulis berkas
+
+note bottom of App
+  Spesifikasi hosting, SSL/TLS, strategi backup,
+  dan apakah jaringan internal PLN dapat mengakses
+  OpenStreetMap secara langsung berstatus [TBD].
+end note
+@enduml

@@ -1,0 +1,33 @@
+flowchart TD
+    A([Pengguna membuka halaman Peta WebGIS]) --> B{Sesi & izin akses peta valid?}
+    B -- Tidak --> B1[Arahkan ke login / tolak] --> Z([Selesai])
+    B -- Ya --> C[Muat konfigurasi peta:<br/>pusat, zoom awal, peta dasar]
+    C --> D[Tampilkan peta dasar OpenStreetMap]
+    D --> E{Tile OSM berhasil dimuat?}
+    E -- Tidak --> E1[Tampilkan pesan peta dasar gagal<br/>layer data tetap ditampilkan jika bisa]
+    E -- Ya --> F
+    E1 --> F[Muat batas administrasi Aceh - GeoJSON]
+    F --> G[Muat layer GI, Pembangkit - titik, Transmisi - garis<br/>hanya data & atribut yang diizinkan untuk role]
+    G --> H{Data berhasil dimuat?}
+    H -- Gagal --> H1[Pesan galat + tombol coba lagi]
+    H -- Kosong --> H2[Tampilkan peta dengan keterangan data belum tersedia]
+    H -- Berhasil --> I[Peta interaktif siap]
+    H2 --> I
+    I --> J{Interaksi pengguna}
+    J -- Geser / zoom --> I
+    J -- Aktif/nonaktif layer --> J1[Perbarui tampilan + legenda] --> I
+    J -- Cari objek --> J2[Masukkan kata kunci] --> J3{Ditemukan?}
+    J3 -- Ya --> J4[Fokus ke objek & buka detail] --> K
+    J3 -- Tidak --> J5[Pesan: hasil tidak ditemukan] --> I
+    J -- Klik objek --> K[Tampilkan popup ringkas]
+    K --> L[Pilih lihat detail]
+    L --> M[Panel detail: atribut yang diizinkan<br/>sumber & waktu pembaruan]
+    M --> N{Role Admin/Petugas<br/>dan berwenang mengelola?}
+    N -- Ya --> N1[Tampilkan tombol ubah ke formulir pengelolaan]
+    N -- Tidak, Viewer --> N2[Tanpa tombol pengelolaan]
+    N1 --> I
+    N2 --> I
+    classDef start fill:#0B5EA8,color:#fff,stroke:#0B5EA8
+    classDef err fill:#FDECEA,stroke:#C62828
+    class A,Z start
+    class B1,H1,E1 err

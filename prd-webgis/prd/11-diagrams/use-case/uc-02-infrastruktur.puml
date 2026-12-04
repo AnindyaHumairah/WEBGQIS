@@ -1,0 +1,66 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam actorBorderColor #0B5EA8
+skinparam actorBackgroundColor #E8F1FA
+skinparam usecaseBorderColor #0B5EA8
+skinparam usecaseBackgroundColor #F4F9FD
+skinparam rectangleBorderColor #0B5EA8
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam ArrowColor #333333
+skinparam packageBorderColor #8A8A8A
+
+title Use Case — Pengelolaan Data Infrastruktur (GI, Pembangkit, Transmisi)
+
+actor "Admin" as Admin
+actor "Petugas" as Petugas
+actor "Viewer" as Viewer
+
+rectangle "Modul Infrastruktur (FR-GI / FR-PBK / FR-TRM / FR-VAL)" {
+  usecase "Lihat Daftar &\nDetail Aset" as UCL
+  usecase "Tambah Aset" as UCA
+  usecase "Ubah Aset" as UCE
+  usecase "Hapus Aset\n(terbatas - TBD)" as UCD
+  usecase "UC-010\nInput / Ubah Geometri\nJalur Transmisi" as UCG
+  usecase "UC-012\nUnggah Dokumentasi\nPendukung" as UCF
+  usecase "UC-011\nValidasi Data\n(kelengkapan, koordinat,\ngeometri, duplikasi)" as UCV
+  usecase "Catat Sumber &\nWaktu Pembaruan" as UCS
+  usecase "Catat Aktivitas\n(Audit Log)" as UCAUD
+  usecase "UC-013\nSetujui Perubahan\n(Fase 2 - TBD)" as UCAP
+}
+
+Viewer --> UCL
+Petugas --> UCL
+Petugas --> UCA
+Petugas --> UCE
+Admin --> UCL
+Admin --> UCA
+Admin --> UCE
+Admin --> UCD
+Admin --> UCAP
+
+UCA ..> UCV : <<include>>
+UCE ..> UCV : <<include>>
+UCA ..> UCS : <<include>>
+UCE ..> UCS : <<include>>
+UCA ..> UCAUD : <<include>>
+UCE ..> UCAUD : <<include>>
+UCD ..> UCAUD : <<include>>
+UCA <.. UCG : <<extend>>
+UCE <.. UCG : <<extend>>
+UCA <.. UCF : <<extend>>
+UCE <.. UCF : <<extend>>
+UCE <.. UCAP : <<extend>>
+
+note right of UCG
+  Hanya untuk aset Transmisi.
+  Geometri harus jalur sebenarnya.
+end note
+note bottom of UCL
+  Viewer: hanya atribut
+  yang diizinkan (TBD).
+end note
+@enduml

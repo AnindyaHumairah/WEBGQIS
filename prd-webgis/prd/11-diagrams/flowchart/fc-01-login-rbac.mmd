@@ -1,0 +1,34 @@
+flowchart TD
+    A([Mulai: pengguna membuka ACEH POWER MAP]) --> B[Halaman Landing / Login]
+    B --> M{Mode pemeliharaan aktif?}
+    M -- Ya --> M1[Tampilkan pesan pemeliharaan<br/>login non-Admin ditahan - TBD]
+    M1 --> Z1([Selesai])
+    M -- Tidak --> C[Pengguna mengisi identitas & sandi]
+    C --> D{Input lengkap<br/>dan berformat valid?}
+    D -- Tidak --> D1[Tampilkan pesan validasi per kolom] --> C
+    D -- Ya --> E[Server memeriksa kredensial]
+    E --> F{Kredensial benar?}
+    F -- Tidak --> F1[Catat percobaan gagal<br/>pesan generik tanpa membocorkan detail] --> F2{Batas percobaan<br/>terlampaui? - TBD}
+    F2 -- Ya --> F3[Tahan login sementara] --> Z2([Selesai])
+    F2 -- Tidak --> C
+    F -- Ya --> G{Akun aktif?}
+    G -- Tidak --> G1[Tolak: akun dinonaktifkan] --> Z3([Selesai])
+    G -- Ya --> H[Buat sesi & muat role]
+    H --> I{Role pengguna}
+    I -- Admin --> J1[Dashboard Admin]
+    I -- Petugas --> J2[Dashboard Petugas]
+    I -- Viewer --> J3[Dashboard Viewer - baca saja]
+    J1 --> K[Catat aktivitas login ke audit log]
+    J2 --> K
+    J3 --> K
+    K --> L[Pengguna menggunakan sistem]
+    L --> N{Setiap permintaan halaman/aksi:<br/>sesi valid & role berhak?}
+    N -- Sesi kedaluwarsa --> N1[Arahkan ke login dengan pesan sesi berakhir] --> B
+    N -- Role tidak berhak --> N2[Tolak 403 & catat percobaan akses] --> L
+    N -- Ya --> O[Proses permintaan] --> L
+    L --> P[Pengguna memilih Logout]
+    P --> Q[Hancurkan sesi & catat logout] --> B
+    classDef start fill:#0B5EA8,color:#fff,stroke:#0B5EA8
+    classDef err fill:#FDECEA,stroke:#C62828
+    class A,Z1,Z2,Z3 start
+    class D1,F1,F3,G1,N2 err

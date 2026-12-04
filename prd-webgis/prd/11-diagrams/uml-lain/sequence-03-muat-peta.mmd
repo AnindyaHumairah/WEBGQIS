@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor U as Pengguna
+    participant B as Browser (Leaflet.js)
+    participant S as Server PHP Native
+    participant D as MySQL
+    participant O as OpenStreetMap (tile)
+    U->>B: Buka halaman Peta
+    B->>S: GET halaman peta
+    S->>S: Periksa sesi & izin
+    S-->>B: Halaman + konfigurasi peta (pusat, zoom, peta dasar)
+    par Peta dasar
+        B->>O: Minta tile peta
+        O-->>B: Tile (atau gagal -> pesan peta dasar gagal)
+    and Batas administrasi
+        B->>S: GET GeoJSON batas wilayah
+        S-->>B: GeoJSON
+    and Data infrastruktur
+        B->>S: GET GeoJSON GI, Pembangkit, Transmisi
+        S->>D: Ambil data sesuai role & atribut yang diizinkan
+        D-->>S: Baris data + geometri
+        S-->>B: GeoJSON (atribut difilter menurut role)
+    end
+    B-->>U: Peta interaktif + legenda
+    U->>B: Klik objek
+    B-->>U: Popup ringkas
+    U->>B: Lihat detail
+    B->>S: GET detail objek
+    S-->>B: Detail (atribut yang diizinkan)
+    B-->>U: Panel detail

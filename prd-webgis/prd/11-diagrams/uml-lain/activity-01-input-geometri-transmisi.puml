@@ -1,0 +1,85 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 120
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam classBorderColor #0B5EA8
+skinparam classBackgroundColor #F4F9FD
+skinparam componentBorderColor #0B5EA8
+skinparam componentBackgroundColor #F4F9FD
+skinparam nodeBorderColor #0B5EA8
+skinparam nodeBackgroundColor #F4F9FD
+skinparam activityBorderColor #0B5EA8
+skinparam activityBackgroundColor #F4F9FD
+skinparam ArrowColor #333333
+
+title Activity Diagram — Input & Validasi Geometri Jalur Transmisi
+
+|Admin / Petugas|
+start
+:Buka Formulir Tambah / Ubah Transmisi;
+:Isi atribut jalur transmisi\n(nama/identitas, GI asal & tujuan,\ntegangan, panjang, jumlah sirkit, status);
+:Pilih sumber data resmi PLN;
+
+if (Metode input geometri? [TBD]) then (Unggah berkas GeoJSON)
+  :Pilih berkas .geojson / .json\nberisi geometri jalur sebenarnya;
+else (Gambar / edit di peta Leaflet)
+  :Digitasi / sesuaikan titik-titik jalur\nmengikuti lintasan sebenarnya pada peta;
+endif
+
+|Sistem Web (Leaflet + JS)|
+:Pratinjau geometri di atas peta Aceh\ndan batas administrasi;
+if (Format GeoJSON terbaca di klien?) then (Tidak)
+  |Admin / Petugas|
+  :Lihat pesan galat format GeoJSON;\nPerbaiki berkas atau gambar ulang;
+  detach
+else (Ya)
+  |Sistem Web (Leaflet + JS)|
+  :Tampilkan pratinjau jalur & tombol Simpan;
+endif
+
+|Admin / Petugas|
+:Konfirmasi pratinjau mengikuti jalur sebenarnya\n(bukan garis perkiraan antarkota);
+:Klik Simpan;
+
+|Server PHP Native + Modul Validasi|
+:Verifikasi sesi & hak akses (RBAC);
+if (Berwenang?) then (Tidak)
+  :Tolak permintaan (403);
+  stop
+endif
+:Validasi tipe geometri\n(LineString / MultiLineString, min. 2 titik,\nkoordinat valid dalam wilayah Aceh);
+if (Geometri valid?) then (Tidak)
+  :Kembalikan galat validasi (422);
+  |Admin / Petugas|
+  :Perbaiki geometri;
+  detach
+else (Ya)
+  |Server PHP Native + Modul Validasi|
+endif
+:Cek duplikasi nama/identitas & jalur;
+if (Terdeteksi duplikat?) then (Ya)
+  :Kembalikan peringatan/galat duplikasi;
+  |Admin / Petugas|
+  :Tinjau aset bentrok;
+  detach
+else (Tidak)
+  |Server PHP Native + Modul Validasi|
+endif
+:Periksa konsistensi ujung jalur\ndengan GI asal & tujuan (jika diisi);
+if (Perlu pemeriksaan lanjut?) then (Ya)
+  :Tandai status verifikasi "Perlu Diperiksa";
+else (Tidak)
+  :Hitung status kelengkapan atribut;
+endif
+if (Persetujuan Admin aktif? [Fase 2 - TBD]) then (Ya, role Petugas)
+  :Simpan sebagai Permintaan Perubahan\n(menunggu persetujuan Admin);
+else (Tidak)
+  :Simpan ke MySQL beserta\nsumber data & waktu pembaruan;
+endif
+:Catat aktivitas ke Audit Log;
+
+|Admin / Petugas|
+:Terima notifikasi sukses &\nlihat jalur pada Peta WebGIS;
+stop
+@enduml

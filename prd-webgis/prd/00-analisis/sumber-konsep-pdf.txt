@@ -1,0 +1,360 @@
+Konsep ACEH POWER MAP
+Dokumen acuan konsep sistem: apa yang dibangun, untuk siapa, informasi apa yang dikelola,
+bagaimana alurnya, dan seperti apa pengalaman penggunaannya.
+
+
+1. Ringkasan Sistem
+ACEH POWER MAP adalah aplikasi pemetaan dan monitoring infrastruktur kelistrikan berbasis WebGIS untuk
+wilayah Aceh. Sistem dirancang untuk menyajikan lokasi dan informasi aset kelistrikan melalui peta interaktif yang
+dapat diakses menggunakan browser.
+
+Platform berfokus pada tiga kelompok infrastruktur:
+
+ • Gardu Induk: menampilkan titik lokasi dan informasi gardu induk.
+
+ • Pembangkit: menampilkan lokasi serta informasi pembangkit listrik.
+
+ • Jaringan Transmisi: menampilkan jalur jaringan transmisi sebagai garis pada peta.
+
+Tujuan pengalaman: memudahkan pengguna memahami persebaran infrastruktur kelistrikan Aceh, menemukan
+informasi aset, serta membantu pengelolaan dan pemantauan data dalam satu sistem.
+Prinsip utama: peta mudah dipahami, data terstruktur, informasi bersumber jelas, dan hak akses setiap pengguna dibatasi
+sesuai perannya.
+
+
+2. Identitas dan Teknologi Sistem
+      Bagian                         Rancangan
+
+      Nama aplikasi                  ACEH POWER MAP
+
+      Jenis sistem                   Web Geographic Information System (WebGIS)
+
+      Instansi                       PT PLN (Persero) UID Aceh
+
+      Backend                        PHP Native
+
+      Basis data                     MySQL
+
+      Antarmuka                      Bootstrap 5.3 dan JavaScript
+
+      Peta interaktif                Leaflet.js
+
+      Data spasial                   GeoJSON
+
+      Peta dasar                     OpenStreetMap
+
+Konsep tampilan diarahkan pada gaya korporat yang bersih dan profesional, dengan dominasi biru PLN, putih, dan
+abu-abu. Informasi peta, kartu statistik, tabel, serta panel detail dibuat konsisten.
+
+3. Target Pengguna
+Sistem memiliki tiga role dengan kebutuhan dan kewenangan berbeda.
+
+3.1 Admin
+ • Mengelola seluruh data Gardu Induk, Pembangkit, dan Transmisi.
+
+ • Mengelola akun pengguna serta menetapkan role.
+
+ • Mengatur konfigurasi aplikasi yang disediakan.
+
+ • Memantau aktivitas, memeriksa data, dan mengakses laporan.
+  3.2 Petugas
+   • Melihat data infrastruktur dan peta.
+
+   • Menambahkan data infrastruktur sesuai penugasan.
+
+   • Memperbarui atribut, lokasi, geometri, serta dokumentasi jika diizinkan.
+
+   • Melihat aktivitas pekerjaan dan laporan sesuai hak akses.
+
+  3.3 Viewer
+   • Melihat dashboard dan peta infrastruktur.
+
+   • Memilih objek pada peta untuk melihat detail yang diizinkan.
+
+   • Melihat laporan yang tersedia.
+
+   • Tidak dapat menambah, mengubah, atau menghapus data.
+
+
+
+
+KONSEP ACEH POWER MAP                                                           2
+  4. Informasi Infrastruktur yang Ditampilkan
+  Setiap objek pada peta memiliki informasi atribut. Daftar berikut merupakan rancangan awal dan perlu disesuaikan
+  dengan format data resmi dari pihak PLN.
+
+  4.1 Gardu Induk
+   • Nama Gardu Induk dan kode aset jika tersedia.
+
+   • Kabupaten/kota dan keterangan lokasi.
+
+   • Koordinat latitude dan longitude.
+
+   • Tegangan operasi, kapasitas serta jumlah transformator jika tersedia.
+
+   • Status operasional dan dokumentasi pendukung jika diizinkan.
+
+  4.2 Pembangkit
+   • Nama pembangkit dan kode aset jika tersedia.
+
+   • Jenis pembangkit.
+
+   • Kabupaten/kota dan keterangan lokasi.
+
+   • Koordinat latitude dan longitude.
+
+   • Kapasitas terpasang, jumlah unit, dan tahun operasi jika tersedia.
+
+   • Status operasional dan dokumentasi pendukung.
+
+  4.3 Jaringan Transmisi
+   • Nama atau identitas jalur transmisi.
+
+   • Gardu induk asal dan tujuan jika tersedia.
+
+   • Tegangan, panjang jalur, jumlah sirkit, dan status jika tersedia.
+
+   • Geometri jalur transmisi untuk ditampilkan pada peta.
+
+   • Dokumentasi pendukung jika diizinkan.
+  Catatan: koordinat GI dan Pembangkit harus berasal dari data yang dapat diverifikasi. Jalur transmisi harus menggunakan
+  geometri jalur sebenarnya, bukan garis perkiraan antarkota.
+
+
+  5. Halaman dan Fitur Utama
+         Halaman                   Fungsi utama
+
+         Landing/Login             Halaman awal dan autentikasi pengguna internal. Kebijakan login Viewer ditetapkan
+                                   kemudian.
+
+         Dashboard                 Ringkasan statistik sesuai role pengguna.
+
+         Peta WebGIS               Peta Aceh, layer infrastruktur, batas wilayah, dan detail objek.
+
+         Gardu Induk               Daftar, pencarian, detail, dan pengelolaan data gardu induk.
+
+         Pembangkit                Daftar, pencarian, detail, dan pengelolaan data pembangkit.
+
+         Transmisi                 Daftar, pencarian, detail, dan pengelolaan jalur transmisi.
+
+         Laporan                   Rekap dan unduh data sesuai hak akses.
+
+         Pengguna                  Pengelolaan akun dan role oleh Admin.
+
+         Konfigurasi Sistem        Pengaturan aplikasi yang dapat diubah oleh Admin.
+
+
+
+
+KONSEP ACEH POWER MAP                                                                                                       3
+  6. Alur Pengalaman Pengguna
+
+  6.1 Admin
+   • Admin login menggunakan akun terdaftar.
+
+   • Sistem memeriksa identitas dan role.
+
+   • Admin masuk ke Dashboard Admin.
+
+   • Admin memilih pengelolaan infrastruktur, pengguna, konfigurasi, atau laporan.
+
+   • Sistem memvalidasi perubahan, menyimpan data, dan mencatat aktivitas.
+
+  6.2 Petugas
+   • Petugas login menggunakan akun Petugas.
+
+   • Petugas membuka dashboard dan memilih kelompok infrastruktur.
+
+   • Petugas menambahkan atau memperbarui informasi sesuai penugasan.
+
+   • Sistem memeriksa kelengkapan dan format data.
+
+   • Data disimpan; persetujuan Admin dapat diterapkan jika ditetapkan PLN.
+
+  6.3 Viewer
+   • Viewer membuka sistem dan login jika diwajibkan.
+
+   • Viewer masuk ke dashboard baca-saja.
+
+   • Viewer membuka peta atau daftar infrastruktur.
+
+   • Viewer memilih objek untuk melihat detail dan laporan yang diizinkan.
+
+
+
+
+KONSEP ACEH POWER MAP                                                                4
+  7. Rancangan Dashboard
+  Dashboard berfungsi sebagai halaman ringkasan setelah pengguna berhasil masuk. Isi dashboard disesuaikan
+  dengan kewenangan setiap role.
+
+  7.1 Dashboard Admin
+   • Kartu jumlah GI, Pembangkit, Transmisi, dan pengguna.
+
+   • Grafik persebaran infrastruktur berdasarkan kabupaten/kota.
+
+   • Grafik jenis pembangkit atau kategori tegangan jika data tersedia.
+
+   • Aktivitas terbaru pengguna dan perubahan data.
+
+   • Data belum lengkap atau menunggu pemeriksaan jika fitur verifikasi digunakan.
+
+   • Akses cepat ke data infrastruktur, pengguna, konfigurasi, dan laporan.
+
+  7.2 Dashboard Petugas
+   • Ringkasan jumlah data infrastruktur yang dapat dikelola.
+
+   • Aktivitas penambahan dan pembaruan data oleh Petugas.
+
+   • Daftar data yang belum lengkap atau perlu diperbarui.
+
+   • Peta ringkas dan akses cepat ke formulir pengelolaan data.
+
+   • Akses laporan sesuai kewenangan.
+
+  7.3 Dashboard Viewer
+   • Ringkasan jumlah infrastruktur yang boleh ditampilkan.
+
+   • Peta persebaran infrastruktur.
+
+   • Akses ke detail objek dan laporan yang diizinkan.
+
+   • Tidak menampilkan tombol pengelolaan data.
+
+  8. Konfigurasi Sistem
+  Konfigurasi Sistem menyediakan pengaturan yang berdampak pada tampilan atau perilaku aplikasi. Pengaturan
+  hanya tersedia untuk Admin dan dibatasi pada parameter yang aman dikelola melalui website.
+
+        Kelompok                  Pengaturan yang dapat dipertimbangkan
+
+        Identitas aplikasi        Nama aplikasi, logo, favicon, dan deskripsi.
+
+        Tampilan                  Warna tema, informasi footer, dan elemen tampilan umum.
+
+        Peta                      Peta dasar, pusat peta, zoom awal, layer batas wilayah, simbol, dan legenda.
+
+        Kategori data             Jenis pembangkit, kategori tegangan, dan status aset.
+
+        Pengguna                  Aktif/nonaktif akun, reset sandi, dan penetapan role.
+
+        Laporan                   Kolom, judul, filter, dan periode laporan.
+
+        Pemeliharaan              Pesan pemberitahuan dan mode pemeliharaan.
+
+  Pengaturan teknis seperti koneksi database, password server, kunci rahasia, dan keamanan server tidak
+  disediakan sebagai formulir Admin. Pengaturan tersebut dikelola developer atau administrator server.
+
+
+
+
+KONSEP ACEH POWER MAP                                                                                            5
+  9. Hak Akses dan Batasan Role
+         Fitur                            Admin               Petugas                       Viewer
+
+         Lihat dashboard/peta             Ya                  Ya                            Ya
+
+         Lihat detail infrastruktur       Ya                  Ya                            Ya, sesuai izin
+
+         Tambah data                      Ya                  Ya, sesuai tugas              Tidak
+
+         Edit data                        Ya                  Ya, sesuai tugas              Tidak
+
+         Hapus permanen                   Terbatas            Tidak disarankan              Tidak
+
+         Kelola pengguna                  Ya                  Tidak                         Tidak
+
+         Konfigurasi sistem               Ya                  Tidak                         Tidak
+
+         Laporan                          Ya                  Sesuai izin                   Sesuai izin
+
+  Matriks hak akses ini merupakan rancangan awal. Kewenangan final, terutama persetujuan perubahan data Petugas dan akses
+  Viewer terhadap informasi tertentu, perlu dikonfirmasi kepada pihak PLN.
+
+
+
+
+KONSEP ACEH POWER MAP                                                                                                       6
+  10. Pengelolaan dan Validasi Data
+  Agar informasi pada peta dapat dipercaya, setiap data infrastruktur perlu melewati pemeriksaan sebelum
+  digunakan.
+
+   • Memastikan nama dan identitas aset sesuai sumber resmi.
+
+   • Memastikan koordinat titik berada pada lokasi aset yang benar.
+
+   • Memastikan jalur transmisi mengikuti geometri yang sesuai.
+
+   • Memeriksa duplikasi data dan kelengkapan atribut.
+
+   • Mencatat sumber dan waktu pembaruan data.
+
+   • Membatasi akses terhadap dokumen atau atribut yang tidak boleh dipublikasikan.
+
+  11. Ruang Lingkup Pengembangan
+
+  11.1 Fokus Versi Pertama
+   • Login dan pembagian hak akses Admin, Petugas, dan Viewer.
+
+   • Dashboard ringkas sesuai role.
+
+   • Peta WebGIS Aceh dengan batas administrasi.
+
+   • Visualisasi titik GI dan Pembangkit.
+
+   • Visualisasi garis jaringan Transmisi.
+
+   • Pengelolaan data infrastruktur dan detail objek.
+
+   • Konfigurasi dasar aplikasi serta laporan.
+
+  11.2 Pengembangan Bertahap
+   • Persetujuan data Petugas oleh Admin jika dibutuhkan.
+
+   • Riwayat perubahan data dan audit log lebih lengkap.
+
+   • Filter spasial dan pencarian lanjutan.
+
+   • Ekspor laporan dengan pilihan periode dan kategori.
+
+   • Pengelolaan layer peta lebih lengkap.
+
+   • Notifikasi untuk data yang perlu diperbarui.
+  Fitur lanjutan dikembangkan setelah fitur inti berjalan stabil dan kebutuhan pengguna dikonfirmasi.
+
+
+  12. Hal yang Perlu Dikonfirmasi kepada Pihak PLN
+  Sebelum pengembangan modul data diselesaikan, beberapa informasi perlu diperoleh dari pembimbing atau
+  petugas terkait:
+
+   • Format dan atribut resmi GI, Pembangkit, serta Transmisi.
+
+   • Kode resmi atau identitas aset yang boleh digunakan.
+
+   • Koordinat lokasi GI dan Pembangkit.
+
+   • Data geometri jalur Transmisi yang dapat digunakan.
+
+   • Atribut yang boleh ditampilkan kepada Viewer.
+
+   • Apakah perubahan data Petugas perlu persetujuan Admin.
+
+   • Siapa yang berwenang mengubah konfigurasi sistem.
+
+   • Standar simbol, warna, dan format laporan jika tersedia.
+
+
+
+
+KONSEP ACEH POWER MAP                                                                                      7
+  13. Ringkasan Satu Kalimat
+  ACEH POWER MAP adalah WebGIS untuk memetakan dan memantau informasi Gardu Induk, Pembangkit, serta
+  jaringan Transmisi di Aceh melalui peta interaktif, dashboard berbasis role, dan pengelolaan data yang terstruktur.
+
+  Dokumen ini merupakan konsep awal pengembangan. Atribut, alur persetujuan, dan kewenangan role yang belum
+  dikonfirmasi tetap berstatus usulan dan perlu disesuaikan dengan kebutuhan PT PLN (Persero) UID Aceh.
+
+
+
+
+KONSEP ACEH POWER MAP                                                                                                   8
+

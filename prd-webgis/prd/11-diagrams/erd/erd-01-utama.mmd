@@ -1,0 +1,140 @@
+erDiagram
+    PERAN ||--o{ PENGGUNA : "memiliki"
+    PENGGUNA ||--o{ AUDIT_LOG : "melakukan"
+    PENGGUNA ||--o{ PENUGASAN_PETUGAS : "ditugaskan (TBD)"
+    PENGGUNA ||--o{ PERMINTAAN_PERUBAHAN : "mengajukan (P2, TBD)"
+    KABUPATEN_KOTA ||--o{ GARDU_INDUK : "lokasi"
+    KABUPATEN_KOTA ||--o{ PEMBANGKIT : "lokasi"
+    KABUPATEN_KOTA ||--o| BATAS_WILAYAH : "memiliki"
+    JENIS_PEMBANGKIT ||--o{ PEMBANGKIT : "mengategorikan"
+    KATEGORI_TEGANGAN ||--o{ GARDU_INDUK : "tegangan operasi"
+    KATEGORI_TEGANGAN ||--o{ TRANSMISI : "tegangan"
+    STATUS_ASET ||--o{ GARDU_INDUK : "status"
+    STATUS_ASET ||--o{ PEMBANGKIT : "status"
+    STATUS_ASET ||--o{ TRANSMISI : "status"
+    GARDU_INDUK ||--o{ TRANSMISI : "asal"
+    GARDU_INDUK ||--o{ TRANSMISI : "tujuan"
+    SUMBER_DATA ||--o{ GARDU_INDUK : "bersumber"
+    SUMBER_DATA ||--o{ PEMBANGKIT : "bersumber"
+    SUMBER_DATA ||--o{ TRANSMISI : "bersumber"
+    GARDU_INDUK ||--o{ DOKUMEN_PENDUKUNG : "dilampiri"
+    PEMBANGKIT ||--o{ DOKUMEN_PENDUKUNG : "dilampiri"
+    TRANSMISI ||--o{ DOKUMEN_PENDUKUNG : "dilampiri"
+    PENGGUNA {
+        int id PK
+        string nama
+        string identitas_login UK
+        string sandi_hash
+        int peran_id FK
+        boolean aktif
+        datetime dibuat_pada
+    }
+    PERAN {
+        int id PK
+        string nama "Admin, Petugas, Viewer"
+    }
+    GARDU_INDUK {
+        int id PK
+        string nama
+        string kode_aset "opsional"
+        int kabupaten_kota_id FK
+        string keterangan_lokasi
+        decimal latitude
+        decimal longitude
+        int tegangan_id FK "opsional"
+        decimal kapasitas "opsional"
+        int jumlah_transformator "opsional"
+        int status_id FK
+        int sumber_id FK
+        datetime diperbarui_pada
+        datetime dihapus_pada "soft delete - TBD"
+    }
+    PEMBANGKIT {
+        int id PK
+        string nama
+        string kode_aset "opsional"
+        int jenis_id FK
+        int kabupaten_kota_id FK
+        string keterangan_lokasi
+        decimal latitude
+        decimal longitude
+        decimal kapasitas_terpasang "opsional"
+        int jumlah_unit "opsional"
+        int tahun_operasi "opsional"
+        int status_id FK
+        int sumber_id FK
+        datetime diperbarui_pada
+    }
+    TRANSMISI {
+        int id PK
+        string nama_atau_identitas
+        int gi_asal_id FK "opsional"
+        int gi_tujuan_id FK "opsional"
+        int tegangan_id FK "opsional"
+        decimal panjang_jalur "opsional"
+        int jumlah_sirkit "opsional"
+        int status_id FK "opsional"
+        json geometri "GeoJSON LineString"
+        int sumber_id FK
+        datetime diperbarui_pada
+    }
+    KABUPATEN_KOTA {
+        int id PK
+        string nama
+    }
+    BATAS_WILAYAH {
+        int id PK
+        int kabupaten_kota_id FK
+        json geometri "GeoJSON Polygon"
+    }
+    JENIS_PEMBANGKIT {
+        int id PK
+        string nama
+    }
+    KATEGORI_TEGANGAN {
+        int id PK
+        string nama
+    }
+    STATUS_ASET {
+        int id PK
+        string nama
+    }
+    DOKUMEN_PENDUKUNG {
+        int id PK
+        string jenis_aset
+        int aset_id
+        string nama_berkas
+        string path
+        boolean boleh_ditampilkan_viewer "TBD"
+    }
+    SUMBER_DATA {
+        int id PK
+        string nama_sumber
+        date tanggal_data
+    }
+    AUDIT_LOG {
+        int id PK
+        int pengguna_id FK
+        string aksi
+        string entitas
+        int entitas_id
+        json nilai_lama "P2"
+        json nilai_baru "P2"
+        datetime waktu
+    }
+    PENGATURAN {
+        string kunci PK
+        string nilai
+        string kelompok
+    }
+    PENUGASAN_PETUGAS {
+        int id PK
+        int pengguna_id FK
+        string cakupan "TBD"
+    }
+    PERMINTAAN_PERUBAHAN {
+        int id PK
+        int pengaju_id FK
+        string status "P2, TBD"
+        json payload
+    }
