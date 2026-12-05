@@ -42,10 +42,10 @@ export async function POST(req: NextRequest) {
     const sandiHash = await hashPassword(password);
 
     const createdUser = await prisma.$transaction(async (tx) => {
-      const viewerRole = await tx.peran.upsert({
-        where: { nama: RoleName.VIEWER },
+      const petugasRole = await tx.peran.upsert({
+        where: { nama: RoleName.PETUGAS },
         update: {},
-        create: { nama: RoleName.VIEWER },
+        create: { nama: RoleName.PETUGAS },
       });
 
       const user = await tx.pengguna.create({
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
           nama: fullName,
           email,
           sandiHash,
-          peranId: viewerRole.id,
+          peranId: petugasRole.id,
           aktif: true,
         },
         select: {

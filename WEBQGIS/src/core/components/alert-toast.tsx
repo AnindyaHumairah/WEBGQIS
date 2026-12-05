@@ -1,21 +1,22 @@
-import { ToastProps } from '@/types/ui';
-import toast from 'react-hot-toast';
 import { useRef } from 'react';
+import toast from 'react-hot-toast';
+
+import { ToastProps } from '@/types/ui';
 
 const iconMap: Record<string, { emoji: string; color: string }> = {
   success: {
     emoji: '✅',
-    color: 'border-green-500 text-green-600 bg-background',
+    color: 'border-success/30 text-success-foreground bg-success',
   },
-  error: { emoji: '❌', color: 'border-red-500 text-red-600 bg-background' },
+  error: { emoji: '❌', color: 'border-destructive/30 text-destructive-foreground bg-destructive' },
   warning: {
     emoji: '⚠️',
-    color: 'border-yellow-500 text-yellow-600 bg-background',
+    color: 'border-warning/30 text-warning-foreground bg-warning',
   },
-  info: { emoji: 'ℹ️', color: 'border-blue-500 text-blue-600 bg-background' },
+  info: { emoji: 'ℹ️', color: 'border-info/30 text-info-foreground bg-info' },
   question: {
     emoji: '❓',
-    color: 'border-purple-500 text-purple-600 bg-background',
+    color: 'border-primary/30 text-primary bg-card',
   },
 };
 

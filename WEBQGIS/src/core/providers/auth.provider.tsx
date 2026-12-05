@@ -1,24 +1,25 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import React from 'react';
 import { useSelector } from 'react-redux';
 
+import { queryKey } from '@/configs/query-key';
 import { useCurrentUserQuery } from '@/hooks/auth/useAuth';
 import { useAppDispatch } from '@/hooks/dispatch/dispatch';
+import { refreshSession } from '@/lib/http/axios-client';
 import { logout, setCurrentUser } from '@/stores/authSlice/authSlice';
 import type { RootState } from '@/stores/store';
-
-const AUTH_PAGES = ['/login', '/register', '/forgot-password', '/reset-password'];
-const PUBLIC_PAGES = ['/home'];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
   const currentUser = useSelector((state: RootState) => state.auth.currentUser);
 
-  const { data: serverUser, isFetched } = useCurrentUserQuery();
+  const { data: serverUser, isFetched } = useCurrentUserQuery(pathname !== '/session-renew');
 
   React.useEffect(() => {
     if (!isFetched) return;
@@ -31,21 +32,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [isFetched, serverUser, currentUser, dispatch]);
 
   React.useEffect(() => {
-    if (!isFetched || !pathname) return;
+    if (!serverUser) return;
 
-    const isAuthPage = AUTH_PAGES.some((route) => pathname.startsWith(route));
-    const isPublicPage = PUBLIC_PAGES.some((route) => pathname.startsWith(route));
-    const isAuthenticated = Boolean(serverUser);
+    const refreshTimer = window.setInterval(() => {
+      void refreshSession().catch((error: { code?: number }) => {
+        if (error.code === 401) {
+          dispatch(logout());
+          queryClient.setQueryData(queryKey.auth.me(), null);
+          const publicRoute = ['/login', '/register', '/forgot-password', '/reset-password', '/session-renew', '/home']
+            .some((route) => window.location.pathname.startsWith(route));
+          if (!publicRoute) router.replace('/login?expired=1');
+        }
+      });
+    }, 12 * 60 * 1000);
 
-    if (!isAuthenticated && !isAuthPage && !isPublicPage) {
-      router.replace('/login');
-      return;
-    }
-
-    if (isAuthenticated && (pathname.startsWith('/login') || pathname.startsWith('/register'))) {
-      router.replace('/home');
-    }
-  }, [isFetched, pathname, serverUser, router]);
+    return () => window.clearInterval(refreshTimer);
+  }, [serverUser, dispatch, queryClient, router]);
 
   return <>{children}</>;
 }

@@ -110,15 +110,15 @@ export function RegisterForm() {
           type="submit"
           isPending={registerMutation.isPending}
           iconLeft={<UserPlus className="size-4" />}
-          className="mt-1 h-10 w-full bg-[#005EB8] text-white hover:bg-[#004A94]"
+          className="mt-1 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {registerMutation.isPending ? 'Mendaftarkan...' : 'Daftar'}
         </ActionButton>
       </form>
 
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-muted-foreground">
         Sudah memiliki akun?{' '}
-        <Link href="/login" className="font-semibold text-[#005EB8] hover:underline">
+        <Link href="/login" className="text-primary font-semibold hover:underline">
           Masuk di sini
         </Link>
       </p>

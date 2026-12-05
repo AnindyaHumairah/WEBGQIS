@@ -1,7 +1,23 @@
-import { PrismaClient, RoleName } from '../src/generated/prisma/client';
-import bcrypt from 'bcryptjs';
+import 'dotenv/config';
 
-const prisma = new PrismaClient();
+import { neonConfig } from '@neondatabase/serverless';
+import { PrismaNeon } from '@prisma/adapter-neon';
+import bcrypt from 'bcryptjs';
+import ws from 'ws';
+
+import { PrismaClient, RoleName } from '../src/generated/prisma/client';
+
+if (typeof globalThis.WebSocket === 'undefined') {
+  neonConfig.webSocketConstructor = ws;
+}
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error('DATABASE_URL wajib diisi di .env sebelum menjalankan seed.');
+}
+
+const adapter = new PrismaNeon({ connectionString });
+const prisma = new PrismaClient({ adapter });
 
 const ACEH_KABUPATEN_KOTA = [
   'Kabupaten Aceh Barat',
@@ -34,8 +50,8 @@ const KATEGORI_TEGANGAN = ['275 kV', '150 kV', '70 kV', '20 kV'];
 const STATUS_ASET = ['Beroperasi', 'Pemeliharaan', 'Konstruksi', 'Tidak Beroperasi'];
 
 async function main() {
-  // 1. Seed 3 Peran resmi (PRD §3)
-  const roles: RoleName[] = [RoleName.ADMIN, RoleName.PETUGAS, RoleName.VIEWER];
+  // 1. Seed dua peran resmi (Admin dan Petugas)
+  const roles: RoleName[] = [RoleName.ADMIN, RoleName.PETUGAS];
   for (const nama of roles) {
     await prisma.peran.upsert({
       where: { nama },
@@ -90,7 +106,6 @@ async function main() {
     { kunci: 'peta_pusat_lng', nilai: '96.749399', kelompok: 'peta' },
     { kunci: 'peta_zoom_awal', nilai: '8', kelompok: 'peta' },
     { kunci: 'mode_pemeliharaan', nilai: 'false', kelompok: 'pemeliharaan' },
-    { kunci: 'viewer_wajib_login', nilai: 'true', kelompok: 'akses' },
   ];
 
   for (const setting of defaultSettings) {
@@ -117,7 +132,6 @@ async function main() {
       sandiHash: defaultAdminPassword,
       peranId: adminRole.id,
       aktif: true,
-      emailTerverifikasiPada: new Date(),
     },
   });
 

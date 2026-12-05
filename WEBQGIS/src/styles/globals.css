@@ -25,6 +25,13 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -45,131 +52,6 @@
 
 :root {
   --radius: 0.625rem;
-
-  /* Base colors from theme */
-  --background: #f5eaff;
-  --foreground: #000000;
-
-  /* Card */
-  --card: #ffffff;
-  --card-foreground: #911dec;
-
-  /* Popover */
-  --popover: #ffffff;
-  --popover-foreground: #911dec;
-
-  /* Primary */
-  --primary: #911dec;
-  --primary-foreground: #f5eaff;
-
-  /* Secondary */
-  --secondary: #f5eaff;
-  --secondary-foreground: #911dec;
-
-  /* Muted */
-  --muted: #f5eaff;
-  --muted-foreground: rgba(145, 29, 236, 0.6);
-
-  /* Accent */
-  --accent: #f5eaff;
-  --accent-foreground: #911dec;
-
-  /* Destructive */
-  --destructive: #fa0c00;
-  --destructive-foreground: #ffffff;
-
-  /* Border & Input */
-  --border: rgba(145, 29, 236, 0.2);
-  --input: rgba(145, 29, 236, 0.2);
-  --ring: rgba(145, 29, 236, 0.3);
-
-  /* Status Colors */
-  --warning: #feca13;
-  --warning-foreground: #feca1322;
-  --success: #28de25;
-  --success-foreground: #28de2522;
-  --info: #04b4fc;
-  --info-foreground: #04b4fc22;
-
-  /* Chart Colors */
-  --chart-1: #911dec;
-  --chart-2: #04b4fc;
-  --chart-3: #28de25;
-  --chart-4: #feca13;
-  --chart-5: #fa0c00;
-
-  /* Sidebar */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #911dec;
-  --sidebar-primary: #911dec;
-  --sidebar-primary-foreground: #f5eaff;
-  --sidebar-accent: #f5eaff;
-  --sidebar-accent-foreground: #911dec;
-  --sidebar-border: rgba(145, 29, 236, 0.2);
-  --sidebar-ring: rgba(145, 29, 236, 0.3);
-}
-
-.dark {
-  --background: #1a1a1a;
-  --foreground: #f5eaff;
-
-  /* Card */
-  --card: #2a2a2a;
-  --card-foreground: #f5eaff;
-
-  /* Popover */
-  --popover: #2a2a2a;
-  --popover-foreground: #f5eaff;
-
-  /* Primary */
-  --primary: #911dec;
-  --primary-foreground: #f5eaff;
-
-  /* Secondary */
-  --secondary: #2a2a2a;
-  --secondary-foreground: #f5eaff;
-
-  /* Muted */
-  --muted: #2a2a2a;
-  --muted-foreground: rgba(245, 234, 255, 0.6);
-
-  /* Accent */
-  --accent: #2a2a2a;
-  --accent-foreground: #f5eaff;
-
-  /* Destructive */
-  --destructive: #fa0c00;
-  --destructive-foreground: #f5eaff;
-
-  /* Border & Input */
-  --border: rgba(245, 234, 255, 0.1);
-  --input: rgba(245, 234, 255, 0.15);
-  --ring: rgba(245, 234, 255, 0.3);
-
-  /* Status Colors */
-  --warning: #feca13;
-  --warning-foreground: #feca1322;
-  --success: #28de25;
-  --success-foreground: #28de2522;
-  --info: #04b4fc;
-  --info-foreground: #04b4fc22;
-
-  /* Chart Colors */
-  --chart-1: #911dec;
-  --chart-2: #04b4fc;
-  --chart-3: #28de25;
-  --chart-4: #feca13;
-  --chart-5: #fa0c00;
-
-  /* Sidebar */
-  --sidebar: #2a2a2a;
-  --sidebar-foreground: #f5eaff;
-  --sidebar-primary: #911dec;
-  --sidebar-primary-foreground: #f5eaff;
-  --sidebar-accent: #2a2a2a;
-  --sidebar-accent-foreground: #f5eaff;
-  --sidebar-border: rgba(245, 234, 255, 0.1);
-  --sidebar-ring: rgba(245, 234, 255, 0.3);
 }
 
 @layer base {
@@ -221,6 +103,99 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
+.leaflet-container {
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+
+.leaflet-popup-content-wrapper {
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.leaflet-control-zoom a {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+}
+
+.leaflet-control-attribution {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--muted-foreground);
+}
+
+.leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+.webgis-marker-wrapper {
+  border: 0;
+  background: transparent;
+}
+
+.webgis-marker {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid var(--card);
+  border-radius: 50% 50% 50% 0;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--foreground) 30%, transparent);
+  transform: rotate(-45deg);
+}
+
+.webgis-marker::after {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--card);
+  content: '';
+}
+
+.webgis-marker--gardu-induk {
+  background: var(--primary);
+}
+
+.webgis-marker--pembangkit {
+  background: var(--success);
+}
+
+.webgis-marker--transmisi {
+  background: var(--info);
+}
+
+.webgis-marker--lainnya {
+  background: var(--warning);
+}
+
+.webgis-marker--official {
+  border-width: 3px;
+  background: var(--primary);
+}
+
+.webgis-marker--draft {
+  background: var(--accent);
+  animation: webgis-marker-pulse 1.3s ease-in-out infinite alternate;
+}
+
+.webgis-place-mode .leaflet-grab {
+  cursor: crosshair;
+}
+
+@keyframes webgis-marker-pulse {
+  to {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+}
+
 @keyframes float {
   0%,
   100% {
@@ -233,10 +208,10 @@ input[type='number'] {
 
 @keyframes glow {
   from {
-    box-shadow: 0 0 20px rgba(69, 59, 207, 0.4);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--primary) 40%, transparent);
   }
   to {
-    box-shadow: 0 0 30px rgba(69, 59, 207, 0.8);
+    box-shadow: 0 0 30px color-mix(in srgb, var(--primary) 80%, transparent);
   }
 }
 
@@ -257,47 +232,30 @@ input[type='number'] {
 
 /* Custom gradient utilities */
 .gradient-primary {
-  background: linear-gradient(135deg, #453bcf 0%, #6366f1 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
 }
 
 .gradient-secondary {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e5e7eb 100%);
-}
-
-.dark .gradient-secondary {
-  background: linear-gradient(135deg, #374151 0%, #4b5563 100%);
+  background: linear-gradient(135deg, var(--secondary) 0%, var(--muted) 100%);
 }
 
 /* Enhanced shadow utilities for better theme support */
 .shadow-enhanced {
   box-shadow:
-    0 10px 25px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05);
-}
-
-.dark .shadow-enhanced {
-  box-shadow:
-    0 10px 25px -3px rgba(0, 0, 0, 0.4),
-    0 4px 6px -2px rgba(0, 0, 0, 0.1);
+    0 10px 25px -3px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 4px 6px -2px color-mix(in srgb, var(--foreground) 5%, transparent);
 }
 
 /* Custom text gradient utilities */
 .text-gradient-primary {
-  background: linear-gradient(135deg, #453bcf, #6366f1);
+  background: linear-gradient(135deg, var(--primary), var(--info));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-neutral {
-  background: linear-gradient(135deg, #1f2937, #6b7280);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.dark .text-gradient-neutral {
-  background: linear-gradient(135deg, #f9fafb, #d1d5db);
+  background: linear-gradient(135deg, var(--foreground), var(--muted-foreground));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -305,14 +263,9 @@ input[type='number'] {
 
 /* Improved card styling with better theme support */
 .card-glass {
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.dark .card-glass {
-  background: rgba(17, 24, 39, 0.8);
-  border: 1px solid rgba(75, 85, 99, 0.3);
+  border: 1px solid var(--border);
 }
 
 /* Enhanced hover effects */
@@ -324,9 +277,5 @@ input[type='number'] {
 
 .hover-lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
-}
-
-.dark .hover-lift:hover {
-  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 20px 40px -12px color-mix(in srgb, var(--foreground) 15%, transparent);
 }

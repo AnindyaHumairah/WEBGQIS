@@ -17,12 +17,13 @@ import { authService } from '@/services/auth/auth.service';
 import { logout as logoutAction, setCurrentUser } from '@/stores/authSlice/authSlice';
 import type { AuthUserPayload } from '@/types/api';
 
-export function useCurrentUserQuery() {
+export function useCurrentUserQuery(enabled = true) {
   return useQuery({
     queryKey: queryKey.auth.me(),
     queryFn: () => authService.getMe(),
     staleTime: 5 * 60 * 1000,
     retry: false,
+    enabled,
   });
 }
 
@@ -38,7 +39,10 @@ export function useLoginMutation() {
       dispatch(setCurrentUser(user));
       queryClient.setQueryData(queryKey.auth.me(), user);
       toast.success(res.message || 'Berhasil masuk.');
-      router.replace('/home');
+      const destination = user?.role === 'ADMIN'
+        ? '/dashboard/admin'
+        : '/dashboard/petugas';
+      router.replace(destination);
     },
     onError: (err) => {
       toast.error(err.message || 'Gagal masuk.');

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { themeConfig } from '@/configs/theme.config';
+
 export const siteConfig = {
   name: 'Next.js Shadcn Base',
   description: 'Aplikasi berbasis Next.js dengan UI yang modern',
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
       {
         rel: 'mask-icon',
         url: '/images/logo.png',
-        color: '#000000',
+        color: themeConfig.light.primary.background,
       },
     ],
   },
@@ -58,9 +60,9 @@ export const metadata: Metadata = {
   other: {
     'google-site-verification': 'your-verification-code',
     'msvalidate.01': 'your-verification-code',
-    'msapplication-TileColor': '#000000',
+    'msapplication-TileColor': themeConfig.light.primary.background,
     'apple-mobile-web-app-capable': 'yes',
-    'apple-mobile-web-app-status-bar-style': 'black',
+    'apple-mobile-web-app-status-bar-style': 'default',
   },
   robots: {
     index: true,
@@ -73,7 +75,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     title: siteConfig.name,
-    statusBarStyle: 'black',
+    statusBarStyle: 'default',
     capable: true,
   },
 };

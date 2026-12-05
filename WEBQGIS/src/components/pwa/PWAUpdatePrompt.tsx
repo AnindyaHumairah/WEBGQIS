@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { usePWAUpdate } from '@/hooks/usePWAUpdate';
+
 import { Button } from '@/components/atoms';
 import {
   AlertDialog,
@@ -13,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/atoms';
+import { usePWAUpdate } from '@/hooks/usePWAUpdate';
 
 export function PWAUpdatePrompt() {
   const { updateAvailable, updateApp, skipUpdate } = usePWAUpdate();
@@ -22,7 +23,7 @@ export function PWAUpdatePrompt() {
   useEffect(() => {
     if (updateAvailable && showToastInstead) {
     }
-  }, [updateAvailable]);
+  }, [showToastInstead, updateAvailable]);
 
   return (
     <AlertDialog open={updateAvailable && !showToastInstead}>
@@ -37,9 +38,9 @@ export function PWAUpdatePrompt() {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className="space-y-2 rounded-lg bg-blue-50 p-3 dark:bg-blue-950/30">
-          <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Apa yang berubah:</p>
-          <ul className="list-inside space-y-1 text-xs text-blue-800 dark:text-blue-200">
+        <div className="space-y-2 rounded-lg bg-info p-3 text-info-foreground">
+          <p className="text-sm font-medium">Apa yang berubah:</p>
+          <ul className="list-inside space-y-1 text-xs">
             <li>• Peningkatan performa aplikasi</li>
             <li>• Perbaikan bug dan keamanan</li>
             <li>• Fitur dan UI improvements</li>
@@ -69,10 +70,10 @@ export function PWAUpdateToast() {
   if (!updateAvailable) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-sm space-y-2 rounded-lg border border-green-200 bg-green-50 p-4 shadow-lg dark:border-green-900 dark:bg-green-950/30">
+    <div className="fixed bottom-4 right-4 z-50 max-w-sm space-y-2 rounded-lg border border-success/25 bg-success p-4 text-success-foreground shadow-lg">
       <div className="space-y-1">
-        <h3 className="font-semibold text-green-900 dark:text-green-100">✨ Versi baru tersedia</h3>
-        <p className="text-sm text-green-800 dark:text-green-200">
+        <h3 className="font-semibold">✨ Versi baru tersedia</h3>
+        <p className="text-sm">
           Aplikasi telah diperbarui. Perbarui sekarang untuk mendapatkan fitur dan perbaikan
           terbaru.
         </p>
@@ -80,7 +81,7 @@ export function PWAUpdateToast() {
       <div className="flex gap-2">
         <button
           onClick={updateApp}
-          className="rounded-md bg-green-600 px-3 py-1 text-sm font-medium text-white hover:bg-green-700"
+          className="rounded-md bg-primary px-3 py-1 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
           Update
         </button>

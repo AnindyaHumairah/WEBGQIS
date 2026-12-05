@@ -63,14 +63,14 @@ export function LoginForm() {
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
         <FormField id="email" label="Email" type="email" placeholder="nama@email.com" autoComplete="email" iconLeft={<Mail className="size-4" />} error={errors.email?.message} disabled={loginMutation.isPending || resendMutation.isPending} {...register('email')} />
         <FormField id="password" label="Kata Sandi" type="password" placeholder="Masukkan kata sandi" autoComplete="current-password" iconLeft={<Lock className="size-4" />} rightLabelLink={{ href: '/forgot-password', text: 'Lupa kata sandi?' }} error={errors.password?.message} disabled={loginMutation.isPending} {...register('password')} />
-        <ActionButton type="submit" isPending={loginMutation.isPending} iconLeft={<LogIn className="size-4" />} className="mt-1 h-10 w-full bg-[#005EB8] text-white hover:bg-[#004A94]">
+        <ActionButton type="submit" isPending={loginMutation.isPending} iconLeft={<LogIn className="size-4" />} className="mt-1 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90">
           {loginMutation.isPending ? 'Memverifikasi...' : 'Masuk'}
         </ActionButton>
-        <button type="button" onClick={resendVerification} disabled={resendMutation.isPending} className="text-sm font-semibold text-[#005EB8] hover:underline disabled:opacity-60">
+        <button type="button" onClick={resendVerification} disabled={resendMutation.isPending} className="text-primary text-sm font-semibold hover:underline disabled:opacity-60">
           {resendMutation.isPending ? 'Mengirim verifikasi...' : 'Kirim ulang email verifikasi'}
         </button>
       </form>
-      <p className="text-center text-sm text-slate-600">Belum memiliki akun? <Link href="/register" className="font-semibold text-[#005EB8] hover:underline">Daftar akun</Link></p>
+      <p className="text-center text-sm text-muted-foreground">Belum memiliki akun? <Link href="/register" className="text-primary font-semibold hover:underline">Daftar akun</Link></p>
     </div>
   );
 }

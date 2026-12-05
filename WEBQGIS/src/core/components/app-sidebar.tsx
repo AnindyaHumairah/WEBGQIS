@@ -1,9 +1,9 @@
 'use client';
 
 import { Calendar, Home, Inbox, Search, Settings } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/utils/classname';
 
 import {
   Sidebar,
@@ -11,13 +11,13 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarHeader,
   useSidebar,
 } from '@/components/atoms';
-import Image from 'next/image';
+import { cn } from '@/utils/classname';
 import { kebabCaseToWords } from '@/utils/string.format';
 
 // Menu items with proper routes
@@ -80,8 +80,8 @@ export function AppSidebar() {
                       <Link
                         href={item.url}
                         className={cn(
-                          'flex items-center gap-3 rounded-lg px-3 py-2 text-gray-500 transition-all hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-50 h-10',
-                          isActive && 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-50'
+                          'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-foreground h-10',
+                          isActive && 'bg-secondary text-secondary-foreground'
                         )}
                       >
                         <item.icon className="h-6 w-6 lg:h-10 lg:w-10" />

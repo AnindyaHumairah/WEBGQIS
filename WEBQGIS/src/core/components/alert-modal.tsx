@@ -42,7 +42,7 @@ export function AlertModal({
         <DialogHeader>
           <div className="text-4xl mb-2">{iconMap[icon]}</div>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="text-gray-600 dark:text-gray-300">
+          <DialogDescription className="text-muted-foreground">
             {deskripsi}
           </DialogDescription>
         </DialogHeader>
@@ -54,7 +54,7 @@ export function AlertModal({
                 onCancel?.();
                 setOpen(false);
               }}
-              className="px-4 py-2 text-sm rounded border border-gray-300 dark:border-gray-600"
+              className="px-4 py-2 text-sm rounded border border-border bg-background text-foreground hover:bg-secondary"
             >
               {cancelText}
             </button>
@@ -64,7 +64,7 @@ export function AlertModal({
               onConfirm?.();
               setOpen(false);
             }}
-            className={`${confirmButtonColor} text-white px-4 py-2 rounded text-sm`}
+            className={`${confirmButtonColor} text-primary-foreground px-4 py-2 rounded text-sm`}
           >
             {confirmButtonText}
           </button>

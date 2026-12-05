@@ -1,7 +1,7 @@
 import type { RoleName } from '@/generated/prisma/client';
 
 import { apiError } from '@/lib/api-response';
-import { clearSessionCookies, getSessionPayloadFromCookie } from '@/lib/auth/jwt';
+import { getSessionPayloadFromCookie } from '@/lib/auth/jwt';
 import { prisma } from '@/lib/prisma';
 
 export interface AuthenticatedUser {
@@ -27,6 +27,7 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
       nama: true,
       email: true,
       aktif: true,
+      emailTerverifikasiPada: true,
       wajibGantiSandi: true,
       peran: {
         select: { nama: true },
@@ -34,7 +35,7 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
     },
   });
 
-  if (!user || !user.aktif) {
+  if (!user || !user.aktif || !user.emailTerverifikasiPada) {
     return null;
   }
 
@@ -51,7 +52,6 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
 export async function requireAuth() {
   const user = await getAuthenticatedUser();
   if (!user) {
-    await clearSessionCookies();
     return {
       user: null,
       response: apiError({

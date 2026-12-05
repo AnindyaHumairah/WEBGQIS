@@ -3,6 +3,8 @@ import { type JWTPayload, jwtVerify, SignJWT } from 'jose';
 import { cookies } from 'next/headers';
 
 import {
+  APP_REFRESH_TOKEN_COOKIE_EXPIRES_IN,
+  APP_SESSION_COOKIE_REFRESH,
   APP_SESSION_COOKIE_EXPIRES_IN,
   APP_SESSION_COOKIE_KEY,
   APP_SESSION_COOKIE_ROLE,
@@ -47,7 +49,7 @@ export async function verifyAuthToken(token: string): Promise<SessionJwtPayload 
   }
 }
 
-export async function setSessionCookies(token: string, role: RoleName): Promise<void> {
+export async function setSessionCookies(token: string, refreshToken: string, role: RoleName): Promise<void> {
   const cookieStore = await cookies();
   const isProduction = env.NODE_ENV === 'production';
 
@@ -57,6 +59,16 @@ export async function setSessionCookies(token: string, role: RoleName): Promise<
     sameSite: 'lax',
     path: '/',
     maxAge: APP_SESSION_COOKIE_EXPIRES_IN,
+  });
+
+  // Remove the earlier API-scoped cookie if a browser still has it.
+  cookieStore.set(APP_SESSION_COOKIE_REFRESH, '', { httpOnly: true, path: '/api/auth', maxAge: 0 });
+  cookieStore.set(APP_SESSION_COOKIE_REFRESH, refreshToken, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: APP_REFRESH_TOKEN_COOKIE_EXPIRES_IN,
   });
 
   cookieStore.set(APP_SESSION_COOKIE_ROLE, role, {
@@ -70,8 +82,15 @@ export async function setSessionCookies(token: string, role: RoleName): Promise<
 
 export async function clearSessionCookies(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.delete(APP_SESSION_COOKIE_KEY);
-  cookieStore.delete(APP_SESSION_COOKIE_ROLE);
+  cookieStore.set(APP_SESSION_COOKIE_KEY, '', { httpOnly: true, path: '/', maxAge: 0 });
+  cookieStore.set(APP_SESSION_COOKIE_REFRESH, '', { httpOnly: true, path: '/api/auth', maxAge: 0 });
+  cookieStore.set(APP_SESSION_COOKIE_REFRESH, '', { httpOnly: true, path: '/', maxAge: 0 });
+  cookieStore.set(APP_SESSION_COOKIE_ROLE, '', { httpOnly: false, path: '/', maxAge: 0 });
+}
+
+export async function getRefreshTokenFromCookie(): Promise<string | null> {
+  const cookieStore = await cookies();
+  return cookieStore.get(APP_SESSION_COOKIE_REFRESH)?.value ?? null;
 }
 
 export async function getSessionPayloadFromCookie(): Promise<SessionJwtPayload | null> {

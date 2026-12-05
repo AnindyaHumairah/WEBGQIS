@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { themeConfig } from '@/configs/theme.config';
 import { hashResetToken } from '@/lib/auth/token';
 import { prisma } from '@/lib/prisma';
 
@@ -11,8 +12,9 @@ export async function GET(req: NextRequest) {
     return new NextResponse('Tautan verifikasi tidak valid.', { status: 400 });
   }
 
+  const theme = themeConfig.light;
   return new NextResponse(
-    `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verifikasi email</title><body style="font-family:Arial,sans-serif;max-width:440px;margin:12vh auto;padding:24px;color:#1e293b"><h1 style="color:#005eb8">ACEH POWER MAP</h1><p>Tekan tombol untuk mengonfirmasi email dan mengaktifkan akun Anda.</p><form method="post"><input type="hidden" name="token" value="${token}"><button style="background:#005eb8;color:white;border:0;border-radius:8px;padding:12px 20px;font-size:16px;cursor:pointer">Verifikasi email</button></form></body></html>`,
+    `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verifikasi email</title><body style="font-family:Arial,sans-serif;max-width:440px;margin:12vh auto;padding:24px;color:${theme.foreground};background:${theme.background}"><h1 style="color:${theme.primary.background}">ACEH POWER MAP</h1><p>Tekan tombol untuk mengonfirmasi email dan mengaktifkan akun Anda.</p><form method="post"><input type="hidden" name="token" value="${token}"><button style="background:${theme.primary.background};color:${theme.primary.foreground};border:0;border-radius:8px;padding:12px 20px;font-size:16px;cursor:pointer">Verifikasi email</button></form></body></html>`,
     { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
-import { themeConfig } from '@/configs';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+
+import { getThemeCssVariables, themeConfig } from '@/configs/theme.config';
 
 type Theme = 'light' | 'dark';
 
@@ -16,37 +17,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-    // Check if user has theme preference in localStorage
-    const storedTheme = localStorage.getItem('theme') as Theme | null;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    if (storedTheme) {
-      setTheme(storedTheme);
-      document.documentElement.classList.toggle('dark', storedTheme === 'dark');
-    } else if (prefersDark) {
-      setTheme('dark');
-      document.documentElement.classList.add('dark');
-    }
+  const applyTheme = useCallback((nextTheme: Theme) => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', nextTheme === 'dark');
+    Object.entries(getThemeCssVariables(themeConfig[nextTheme])).forEach(([name, value]) => {
+      root.style.setProperty(name, value);
+    });
   }, []);
+
+  useEffect(() => {
+    const storedTheme = localStorage.getItem('theme');
+    const initialTheme: Theme = storedTheme === 'dark' ? 'dark' : 'light';
+    applyTheme(initialTheme);
+    setTheme(initialTheme);
+    setMounted(true);
+  }, [applyTheme]);
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
-    document.documentElement.classList.toggle('dark');
+    applyTheme(newTheme);
     localStorage.setItem('theme', newTheme);
-
-    // Apply theme variables
-    const themeValues = themeConfig[newTheme];
-    Object.entries(themeValues).forEach(([key, value]) => {
-      if (typeof value === 'string') {
-        document.documentElement.style.setProperty(`--${key}`, value);
-      } else if (typeof value === 'object') {
-        document.documentElement.style.setProperty(`--${key}`, value.background);
-        document.documentElement.style.setProperty(`--${key}-foreground`, value.foreground);
-      }
-    });
   };
 
   // Prevent hydration mismatch

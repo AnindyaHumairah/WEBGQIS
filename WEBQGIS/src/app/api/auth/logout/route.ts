@@ -1,14 +1,23 @@
 import { NextRequest } from 'next/server';
 
 import { apiError, apiSuccess } from '@/lib/api-response';
-import { clearSessionCookies, getSessionPayloadFromCookie } from '@/lib/auth/jwt';
+import { clearSessionCookies, getRefreshTokenFromCookie, getSessionPayloadFromCookie } from '@/lib/auth/jwt';
+import { hashResetToken } from '@/lib/auth/token';
 import { getClientIp } from '@/lib/http/request-utils';
 import { prisma } from '@/lib/prisma';
 
 export async function POST(req: NextRequest) {
   try {
     const payload = await getSessionPayloadFromCookie();
+    const refreshToken = await getRefreshTokenFromCookie();
     const ipAddress = getClientIp(req);
+
+    if (refreshToken) {
+      await prisma.refreshToken.updateMany({
+        where: { tokenHash: hashResetToken(refreshToken), revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
 
     if (payload?.sub) {
       const userId = Number(payload.sub);

@@ -1,7 +1,8 @@
-import { cn } from '@/utils/classname';
-import React, { forwardRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import Link from 'next/link';
+import React, { forwardRef, useState } from 'react';
+
+import { cn } from '@/utils/classname';
 
 type InputBaseProps = {
   placeholder?: string;
@@ -58,11 +59,11 @@ const TextField = forwardRef<HTMLInputElement, InputBaseProps>(
           <>
             <button
               className={cn(
-                'w-full py-3 pr-4 rounded-lg border-2 transition-colors duration-300 bg-white text-gray-950 max-h-[48px] text-start',
+                'w-full py-3 pr-4 rounded-lg border-2 border-input transition-colors duration-300 bg-background text-foreground max-h-[48px] text-start',
                 !startIcon ? 'pl-4' : endIcon && !startIcon ? 'pl-4' : 'pl-10',
-                error ? 'border-red-500' : 'border-gray-100 focus:border-purple-500',
+                error ? 'border-destructive focus:border-destructive' : 'focus:border-primary',
                 inputClassName,
-                file ? 'text-gray-950' : 'text-gray-400'
+                file ? 'text-foreground' : 'text-muted-foreground'
               )}
               disabled={disabled}
               onClick={() => document.getElementById(id || 'file')?.click()}
@@ -94,9 +95,9 @@ const TextField = forwardRef<HTMLInputElement, InputBaseProps>(
         return (
           <textarea
             className={cn(
-              'w-full py-3 pr-4 rounded-lg focus:outline-none border-2 transition-colors duration-300 bg-white text-gray-950',
+              'w-full py-3 pr-4 rounded-lg focus:outline-none border-2 border-input transition-colors duration-300 bg-background text-foreground',
               !startIcon ? 'pl-4' : endIcon && !startIcon ? 'pl-4' : 'pl-10',
-              error ? 'border-red-500' : 'border-gray-100 focus:border-purple-500',
+              error ? 'border-destructive focus:border-destructive' : 'focus:border-primary',
               inputClassName,
               'max-h-none'
             )}
@@ -118,10 +119,10 @@ const TextField = forwardRef<HTMLInputElement, InputBaseProps>(
         <input
           type={inputType}
           className={cn(
-            'w-full py-3 rounded-lg focus:outline-none border-2 transition-colors duration-300 bg-white text-gray-950 max-h-[48px]',
+            'w-full py-3 rounded-lg focus:outline-none border-2 border-input transition-colors duration-300 bg-background text-foreground max-h-[48px]',
             !startIcon ? 'pl-4' : endIcon && !startIcon ? 'pl-4' : 'pl-10',
             type === 'password' ? 'pr-12' : 'pr-4',
-            error ? 'border-red-500' : 'border-gray-100 focus:border-purple-500',
+            error ? 'border-destructive focus:border-destructive' : 'focus:border-primary',
             inputClassName
           )}
           placeholder={placeholder}
@@ -141,12 +142,12 @@ const TextField = forwardRef<HTMLInputElement, InputBaseProps>(
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           {label && (
-            <label className={cn('text-zinc-800 text-sm font-medium', labelClassName)} htmlFor={id}>
+            <label className={cn('text-foreground text-sm font-medium', labelClassName)} htmlFor={id}>
               {label}
             </label>
           )}
           {forgotPassword && type === 'password' && (
-            <Link href="/forgot-password" className="text-blue-500 text-sm font-normal">
+            <Link href="/forgot-password" className="text-primary text-sm font-normal">
               Forgot Password ?
             </Link>
           )}
@@ -162,7 +163,7 @@ const TextField = forwardRef<HTMLInputElement, InputBaseProps>(
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-gray-400 hover:text-gray-600"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-muted-foreground hover:text-foreground"
             >
               <Icon icon={showPassword ? 'lucide:eye-off' : 'akar-icons:eye'} className="size-5" />
             </button>
@@ -173,7 +174,7 @@ const TextField = forwardRef<HTMLInputElement, InputBaseProps>(
             </div>
           )}
         </div>
-        {error && <p className="text-red-500 text-sm">{error}</p>}
+        {error && <p className="text-destructive dark:text-destructive-foreground text-sm">{error}</p>}
       </div>
     );
   }

@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 
 import { apiError, apiSuccess } from '@/lib/api-response';
-import { setSessionCookies, signAuthToken } from '@/lib/auth/jwt';
 import { verifyPassword } from '@/lib/auth/password';
+import { issueSession } from '@/lib/auth/session';
 import { formatZodErrors, getClientIp } from '@/lib/http/request-utils';
 import { prisma } from '@/lib/prisma';
 import { loginSchema } from '@/lib/validations/auth.schema';
@@ -109,13 +109,7 @@ export async function POST(req: NextRequest) {
       }),
     ]);
 
-    const token = await signAuthToken({
-      userId: user.id,
-      email: user.email,
-      role: user.peran.nama,
-    });
-
-    await setSessionCookies(token, user.peran.nama);
+    await issueSession({ id: user.id, email: user.email, role: user.peran.nama });
 
     return apiSuccess(
       {

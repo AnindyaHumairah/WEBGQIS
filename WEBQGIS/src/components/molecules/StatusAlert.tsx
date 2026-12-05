@@ -10,15 +10,15 @@ export interface StatusAlertProps {
 }
 
 const variantStyles: Record<StatusAlertProps['variant'], string> = {
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  error: 'border-red-200 bg-red-50 text-red-800',
-  info: 'border-sky-200 bg-sky-50 text-sky-800',
+  success: 'border-success/25 bg-success text-success-foreground',
+  error: 'border-destructive/25 bg-destructive text-destructive-foreground',
+  info: 'border-info/25 bg-info text-info-foreground',
 };
 
 const variantIcons: Record<StatusAlertProps['variant'], React.ReactNode> = {
-  success: <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />,
-  error: <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-600" />,
-  info: <Info className="mt-0.5 size-4 shrink-0 text-sky-600" />,
+  success: <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success-foreground" />,
+  error: <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive-foreground" />,
+  info: <Info className="mt-0.5 size-4 shrink-0 text-info-foreground" />,
 };
 
 export function StatusAlert({ variant, message, className }: StatusAlertProps) {

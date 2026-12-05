@@ -97,7 +97,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           isPending={resetMutation.isPending}
           disabled={!hasToken}
           iconLeft={<KeyRound className="size-4" />}
-          className="mt-1 h-10 w-full bg-[#005EB8] text-white hover:bg-[#004A94]"
+          className="mt-1 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {resetMutation.isPending ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}
         </ActionButton>
@@ -105,7 +105,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
       <Link
         href="/login"
-        className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#005EB8]"
+        className="text-muted-foreground hover:text-primary inline-flex items-center justify-center gap-1.5 text-sm font-medium"
       >
         <ArrowLeft className="size-4" />
         <span>Kembali ke halaman masuk</span>

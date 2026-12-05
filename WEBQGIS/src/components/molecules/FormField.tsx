@@ -43,7 +43,7 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(
       <button
         type="button"
         onClick={() => setShowPassword((prev) => !prev)}
-        className="text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+        className="text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
         aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
         tabIndex={-1}
       >
@@ -60,7 +60,7 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(
           {rightLabelLink && (
             <Link
               href={rightLabelLink.href}
-              className="text-xs font-medium text-[#005EB8] hover:underline"
+              className="text-xs font-medium text-primary hover:underline"
             >
               {rightLabelLink.text}
             </Link>
@@ -75,19 +75,19 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(
           iconRight={passwordToggle}
           aria-invalid={Boolean(error)}
           className={cn(
-            'h-10 border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-[#005EB8] focus-visible:ring-[#005EB8]/20',
-            error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20',
+            'h-10 border-input bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20',
+            error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
             className
           )}
           {...props}
         />
 
         {error ? (
-          <p className="text-xs font-medium text-red-600" role="alert">
+          <p className="text-destructive dark:text-destructive-foreground text-xs font-medium" role="alert">
             {error}
           </p>
         ) : (
-          helperText && <p className="text-xs text-slate-500">{helperText}</p>
+          helperText && <p className="text-muted-foreground text-xs">{helperText}</p>
         )}
       </div>
     );

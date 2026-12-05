@@ -1,8 +1,8 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/atoms';
-import { cn } from '@/utils/classname';
-import React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { CheckIcon, XCircle, ChevronDown, XIcon, WandSparkles } from 'lucide-react';
+import { CheckIcon, ChevronDown, WandSparkles,XCircle, XIcon } from 'lucide-react';
+import React from 'react';
+
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/atoms';
 import { Separator } from '@/components/atoms';
 import { Button } from '@/components/atoms';
 import { Badge } from '@/components/atoms';
@@ -16,6 +16,7 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/atoms';
+import { cn } from '@/utils/classname';
 
 const multiSelectVariants = cva('m-1 transition ease-in-out', {
   variants: {
@@ -97,7 +98,7 @@ export default function Autocomplete({
     return (
       <div className="flex flex-col gap-2">
         {label && (
-          <label className={cn('text-zinc-800 text-sm font-medium', labelClassName)} htmlFor={id}>
+          <label className={cn('text-foreground text-sm font-medium', labelClassName)} htmlFor={id}>
             {label}
           </label>
         )}
@@ -111,9 +112,9 @@ export default function Autocomplete({
             }}
             disabled={disabled}
           >
-            <SelectTrigger className="h-[48px] px-4 outline-none focus-visible:ring-transparent focus:ring-transparent focus:border-purple-500 border-2 border-gray-100 rounded-lg text-gray-800">
+            <SelectTrigger className="h-[48px] px-4 outline-none border-2 border-input rounded-lg bg-background text-foreground focus-visible:border-primary focus-visible:ring-ring/30">
               {placeholder && !defaultValue ? (
-                <span className="text-gray-400 text-base">{placeholder}</span>
+                <span className="text-muted-foreground text-base">{placeholder}</span>
               ) : (
                 <SelectValue placeholder={placeholder} />
               )}
@@ -180,14 +181,14 @@ export default function Autocomplete({
   return (
     <div className="flex flex-col gap-2">
       {label && (
-        <label className={cn('text-zinc-800 text-sm font-medium', labelClassName)}>{label}</label>
+        <label className={cn('text-foreground text-sm font-medium', labelClassName)}>{label}</label>
       )}
       <div className={cn('relative w-full', baseClassName)}>
         <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
           <PopoverTrigger asChild>
             <Button
               onClick={handleTogglePopover}
-              className="flex w-full p-1 rounded-lg border-2 border-gray-100 min-h-10 h-auto items-center justify-between bg-white hover:bg-white focus:border-purple-500"
+              className="flex w-full p-1 rounded-lg border-2 border-input min-h-10 h-auto items-center justify-between bg-background text-foreground hover:bg-secondary focus:border-primary"
               disabled={disabled}
             >
               {selectedValues.length > 0 ? (
@@ -258,7 +259,7 @@ export default function Autocomplete({
                 </div>
               ) : (
                 <div className="flex items-center justify-between w-full mx-auto">
-                  <span className="text-base text-gray-400 mx-3">{placeholder}</span>
+                  <span className="text-base text-muted-foreground mx-3">{placeholder}</span>
                   <ChevronDown className="h-4 cursor-pointer text-muted-foreground mx-2" />
                 </div>
               )}

@@ -14,7 +14,6 @@ datasource db {
 enum RoleName {
   ADMIN
   PETUGAS
-  VIEWER
 }
 
 enum JenisAset {
@@ -57,6 +56,7 @@ model Pengguna {
   diperbaruiPada      DateTime              @updatedAt @map("diperbarui_pada")
 
   peran               Peran                 @relation(fields: [peranId], references: [id])
+  refreshTokens       RefreshToken[]
   passwordResetTokens PasswordResetToken[]
   auditLogs           AuditLog[]
   penugasanPetugas    PenugasanPetugas[]
@@ -67,6 +67,22 @@ model Pengguna {
 
   @@index([peranId])
   @@map("pengguna")
+}
+
+model RefreshToken {
+  id          Int       @id @default(autoincrement())
+  penggunaId  Int       @map("pengguna_id")
+  tokenHash   String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt   DateTime  @map("expires_at")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  lastUsedAt  DateTime? @map("last_used_at")
+
+  pengguna Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+
+  @@index([penggunaId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
 }
 
 model PasswordResetToken {
