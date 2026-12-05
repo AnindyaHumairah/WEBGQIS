@@ -7,20 +7,12 @@ const databaseUrl =
   process.env.DATABASE_URL_UNPOOLED ||
   process.env.DATABASE_URL;
 
-if (!databaseUrl) {
-  throw new Error(
-    'Database URL is missing. Set DATABASE_URL, or set DIRECT_URL / DATABASE_URL_UNPOOLED for migrations.',
-  );
-}
-
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
     seed: 'tsx prisma/seed.ts',
   },
-  datasource: {
-    // Migrations prefer a direct connection; use DATABASE_URL when no direct URL is set.
-    url: databaseUrl,
-  },
+  // Prisma Client generation needs only the schema; migrations use the URL when provided.
+  ...(databaseUrl ? { datasource: { url: databaseUrl } } : {}),
 });
