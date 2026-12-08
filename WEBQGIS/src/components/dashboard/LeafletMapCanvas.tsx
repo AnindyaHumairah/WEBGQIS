@@ -4,17 +4,31 @@ import L from 'leaflet';
 import { useEffect, useMemo } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 
+import { getPembangkitSymbolClass, getPembangkitSymbolLabel } from '@/configs/pembangkit.config';
+import { getTransmissionStyle } from '@/configs/transmisi.config';
+import { createMapSymbolIcon, type MapSymbolName } from '@/components/dashboard/MapSymbol';
+import { usePublicSystemSettings } from '@/hooks/usePublicSystemSettings';
 import type { GarduIndukMapItem } from '@/types/api/gardu-induk';
+import type { PembangkitMapItem } from '@/types/api/pembangkit';
+import type { TransmisiMapItem } from '@/types/api/transmisi';
 
+import { TransmisiLines } from './TransmisiLines';
 import type { WebGISMarker } from './WebGISMapWorkspace';
-
-const ACEH_CENTER: [number, number] = [4.695135, 96.749399];
 
 type MapPoint = { lat: number; lng: number };
 type FocusRequest = MapPoint & { sequence: number };
 
 function makeMarkerIcon(category: string) {
   const modifier = category.toLowerCase().replaceAll('_', '-');
+  const symbols: Partial<Record<string, MapSymbolName>> = {
+    'gardu-induk': 'gardu-induk',
+    official: 'gardu-induk',
+    kit: 'kit',
+    pltd: 'pltd',
+    ebt: 'ebt',
+  };
+  const symbol = symbols[modifier];
+  if (symbol) return createMapSymbolIcon(symbol);
 
   return L.divIcon({
     className: 'webgis-marker-wrapper',
@@ -29,12 +43,17 @@ function MapInteractions({
   placementMode,
   onMapPointSelected,
   focusRequest,
+  defaultCenter,
+  defaultZoom,
 }: {
   placementMode: boolean;
   onMapPointSelected: (point: MapPoint) => void;
   focusRequest: FocusRequest | null;
+  defaultCenter: [number, number];
+  defaultZoom: number;
 }) {
   const map = useMap();
+  const [defaultLatitude, defaultLongitude] = defaultCenter;
 
   useMapEvents({
     click(event) {
@@ -48,6 +67,10 @@ function MapInteractions({
     if (focusRequest) map.flyTo([focusRequest.lat, focusRequest.lng], 13, { duration: 0.65 });
   }, [focusRequest, map]);
 
+  useEffect(() => {
+    map.setView([defaultLatitude, defaultLongitude], defaultZoom);
+  }, [defaultLatitude, defaultLongitude, defaultZoom, map]);
+
   return null;
 }
 
@@ -57,7 +80,10 @@ export default function LeafletMapCanvas({
   placementMode,
   focusRequest,
   garduIndukItems,
+  pembangkitItems,
+  transmisiItems,
   onEditGarduInduk,
+  onEditPembangkit,
   onMapPointSelected,
   onMarkerMoved,
 }: {
@@ -66,10 +92,15 @@ export default function LeafletMapCanvas({
   placementMode: boolean;
   focusRequest: FocusRequest | null;
   garduIndukItems: GarduIndukMapItem[];
+  pembangkitItems: PembangkitMapItem[];
+  transmisiItems: TransmisiMapItem[];
   onEditGarduInduk: (id: number) => void;
+  onEditPembangkit: (id: number) => void;
   onMapPointSelected: (point: MapPoint) => void;
   onMarkerMoved: (id: string, point: MapPoint) => void;
 }) {
+  const { settings } = usePublicSystemSettings();
+  const defaultCenter: [number, number] = [settings.mapCenterLat, settings.mapCenterLng];
   const icons = useMemo(() => ({
     GARDU_INDUK: makeMarkerIcon('gardu-induk'),
     PEMBANGKIT: makeMarkerIcon('pembangkit'),
@@ -77,12 +108,16 @@ export default function LeafletMapCanvas({
     LAINNYA: makeMarkerIcon('lainnya'),
     DRAFT: makeMarkerIcon('draft'),
     OFFICIAL: makeMarkerIcon('official'),
+    KIT: makeMarkerIcon('kit'),
+    PLTD: makeMarkerIcon('pltd'),
+    EBT: makeMarkerIcon('ebt'),
+    PEMBANGKIT_LEGACY: makeMarkerIcon('pembangkit'),
   }), []);
 
   return (
     <MapContainer
-      center={ACEH_CENTER}
-      zoom={8}
+      center={defaultCenter}
+      zoom={settings.mapDefaultZoom}
       minZoom={6}
       maxZoom={18}
       scrollWheelZoom
@@ -96,6 +131,8 @@ export default function LeafletMapCanvas({
         placementMode={placementMode}
         onMapPointSelected={onMapPointSelected}
         focusRequest={focusRequest}
+        defaultCenter={defaultCenter}
+        defaultZoom={settings.mapDefaultZoom}
       />
       {garduIndukItems.map((item) => (
         <Marker key={`gi-${item.id}`} position={[item.latitude, item.longitude]} icon={icons.OFFICIAL}>
@@ -113,6 +150,54 @@ export default function LeafletMapCanvas({
           </Popup>
         </Marker>
       ))}
+      {pembangkitItems.map((item) => {
+        const symbolClass = getPembangkitSymbolClass(item.kelompokSimbol);
+        const icon = symbolClass === 'kit'
+          ? icons.KIT
+          : symbolClass === 'pltd'
+            ? icons.PLTD
+            : symbolClass === 'ebt'
+              ? icons.EBT
+              : icons.PEMBANGKIT_LEGACY;
+
+        return (
+          <Marker key={`pembangkit-${item.id}`} position={[item.latitude, item.longitude]} icon={icon}>
+            <Popup>
+              <div className="min-w-40 space-y-1">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-primary">{getPembangkitSymbolLabel(item.kelompokSimbol)}</p>
+                <p className="font-semibold">{item.nama}</p>
+                <p className="text-xs">{item.jenis.nama} | {item.kabupatenKota.nama}</p>
+                <p className="text-xs">{item.status.nama}{item.operator ? ` | ${item.operator}` : ''}</p>
+                {item.kapasitasTerpasang !== null ? <p className="text-[10px] opacity-70">Kapasitas: {item.kapasitasTerpasang} MW</p> : null}
+                {item.kodeAset ? <p className="text-[10px] opacity-70">Kode: {item.kodeAset}</p> : null}
+                <button type="button" className="pt-1 text-xs font-semibold text-primary hover:underline" onClick={() => onEditPembangkit(item.id)}>
+                  Lihat / ubah data
+                </button>
+              </div>
+            </Popup>
+          </Marker>
+        );
+      })}
+      {transmisiItems.map((item) => {
+        const style = getTransmissionStyle(item.jenisJalur);
+        return (
+          <TransmisiLines
+            key={`transmisi-${item.id}`}
+            coordinates={item.geometri.coordinates}
+            type={item.jenisJalur}
+          >
+            <Popup>
+              <div className="min-w-40 space-y-1">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-primary">{style.label} · {style.voltage}</p>
+                <p className="font-semibold">{item.namaAtauIdentitas}</p>
+                <p className="text-xs">{item.pembangkitAsal.nama} → {item.pembangkitTujuan.nama}</p>
+                {item.panjangJalur !== null ? <p className="text-[10px] opacity-70">Panjang: {item.panjangJalur.toLocaleString('id-ID')} km</p> : null}
+                {item.kodeAset ? <p className="text-[10px] opacity-70">Kode: {item.kodeAset}</p> : null}
+              </div>
+            </Popup>
+          </TransmisiLines>
+        );
+      })}
       {markers.map((marker) => (
         <Marker
           key={marker.id}

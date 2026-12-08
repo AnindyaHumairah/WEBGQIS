@@ -45,9 +45,9 @@ const ACEH_KABUPATEN_KOTA = [
   'Kota Subulussalam',
 ];
 
-const JENIS_PEMBANGKIT = ['PLTU', 'PLTG', 'PLTGU', 'PLTD', 'PLTA', 'PLTMH', 'PLTS'];
+const JENIS_PEMBANGKIT = ['PLTU', 'PLTG', 'PLTGU', 'PLTMG', 'PLTD', 'PLTA', 'PLTM', 'PLTMH', 'PLTS', 'Lainnya'];
 const KATEGORI_TEGANGAN = ['275 kV', '150 kV', '70 kV', '20 kV'];
-const STATUS_ASET = ['Beroperasi', 'Pemeliharaan', 'Konstruksi', 'Tidak Beroperasi'];
+const STATUS_ASET = ['Beroperasi', 'Pemeliharaan', 'Konstruksi', 'Tidak Beroperasi', 'Standby', 'Isolated', 'Rencana'];
 
 async function main() {
   // 1. Seed dua peran resmi (Admin dan Petugas)

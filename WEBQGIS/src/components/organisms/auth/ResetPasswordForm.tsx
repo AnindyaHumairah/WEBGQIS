@@ -50,7 +50,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     <div className="flex flex-col gap-6">
       <AuthBrandHeader
         title="Atur Ulang Kata Sandi"
-        description="Buat kata sandi baru yang kuat untuk mengamankan akun Aceh Power Map Anda."
+        description="Buat kata sandi baru yang kuat untuk mengamankan akun Anda."
       />
 
       {!hasToken && (

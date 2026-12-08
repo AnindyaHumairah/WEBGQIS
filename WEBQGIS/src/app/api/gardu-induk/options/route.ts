@@ -10,7 +10,11 @@ export async function GET() {
 
     const [kabupatenKota, status, tegangan] = await Promise.all([
       prisma.kabupatenKota.findMany({ orderBy: { nama: 'asc' }, select: { id: true, nama: true } }),
-      prisma.statusAset.findMany({ where: { aktif: true }, orderBy: { nama: 'asc' }, select: { id: true, nama: true } }),
+      prisma.statusAset.findMany({
+        where: { aktif: true, nama: { in: ['Beroperasi', 'Pemeliharaan', 'Konstruksi', 'Tidak Beroperasi'] } },
+        orderBy: { nama: 'asc' },
+        select: { id: true, nama: true },
+      }),
       prisma.kategoriTegangan.findMany({ where: { aktif: true }, orderBy: { nama: 'asc' }, select: { id: true, nama: true } }),
     ]);
 

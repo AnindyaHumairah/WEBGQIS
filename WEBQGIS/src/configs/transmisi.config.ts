@@ -1,0 +1,14 @@
+export const TRANSMISSION_TYPES = [
+  { value: 'SUTET', label: 'SUTET', voltage: '275 kV', colorClass: 'bg-primary', lineColor: 'var(--primary)' },
+  { value: 'SUTT', label: 'SUTT', voltage: '150 kV', colorClass: 'bg-destructive', lineColor: 'var(--destructive)' },
+] as const;
+
+export type TransmissionType = (typeof TRANSMISSION_TYPES)[number]['value'];
+
+export function getTransmissionType(voltageName: string | null | undefined): TransmissionType | null {
+  return TRANSMISSION_TYPES.find((item) => item.voltage === voltageName)?.value ?? null;
+}
+
+export function getTransmissionStyle(type: TransmissionType) {
+  return TRANSMISSION_TYPES.find((item) => item.value === type)!;
+}

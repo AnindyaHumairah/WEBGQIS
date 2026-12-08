@@ -29,6 +29,20 @@ enum StatusPermintaan {
   DIBATALKAN
 }
 
+enum KelompokSimbolPembangkit {
+  KIT_INTERKONEKSI_TRANSMISI
+  PLTD
+  EBT
+}
+
+enum StatusRencanaPembangkit {
+  DIUSULKAN
+  STUDI_KELAYAKAN
+  PERSIAPAN
+  KONSTRUKSI
+  DITUNDA
+}
+
 // ============================================================================
 // 1. Autentikasi, Peran & Keamanan Sesi
 // ============================================================================
@@ -42,18 +56,18 @@ model Peran {
 }
 
 model Pengguna {
-  id                  Int                   @id @default(autoincrement())
-  nama                String                @db.VarChar(150)
-  email               String                @unique @db.VarChar(150)
-  identitasLogin      String?               @unique @map("identitas_login") @db.VarChar(100)
-  sandiHash           String                @map("sandi_hash") @db.VarChar(255)
-  peranId             Int                   @map("peran_id")
-  aktif               Boolean               @default(true)
-  emailTerverifikasiPada DateTime?             @map("email_terverifikasi_pada")
-  wajibGantiSandi     Boolean               @default(false) @map("wajib_ganti_sandi")
-  loginTerakhirPada   DateTime?             @map("login_terakhir_pada")
-  dibuatPada          DateTime              @default(now()) @map("dibuat_pada")
-  diperbaruiPada      DateTime              @updatedAt @map("diperbarui_pada")
+  id                     Int       @id @default(autoincrement())
+  nama                   String    @db.VarChar(150)
+  email                  String    @unique @db.VarChar(150)
+  identitasLogin         String?   @unique @map("identitas_login") @db.VarChar(100)
+  sandiHash              String    @map("sandi_hash") @db.VarChar(255)
+  peranId                Int       @map("peran_id")
+  aktif                  Boolean   @default(true)
+  emailTerverifikasiPada DateTime? @map("email_terverifikasi_pada")
+  wajibGantiSandi        Boolean   @default(false) @map("wajib_ganti_sandi")
+  loginTerakhirPada      DateTime? @map("login_terakhir_pada")
+  dibuatPada             DateTime  @default(now()) @map("dibuat_pada")
+  diperbaruiPada         DateTime  @updatedAt @map("diperbarui_pada")
 
   peran               Peran                 @relation(fields: [peranId], references: [id])
   refreshTokens       RefreshToken[]
@@ -70,13 +84,13 @@ model Pengguna {
 }
 
 model RefreshToken {
-  id          Int       @id @default(autoincrement())
-  penggunaId  Int       @map("pengguna_id")
-  tokenHash   String    @unique @map("token_hash") @db.VarChar(64)
-  expiresAt   DateTime  @map("expires_at")
-  revokedAt   DateTime? @map("revoked_at")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  lastUsedAt  DateTime? @map("last_used_at")
+  id         Int       @id @default(autoincrement())
+  penggunaId Int       @map("pengguna_id")
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
 
   pengguna Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
 
@@ -137,6 +151,7 @@ model KategoriTegangan {
   nama       String       @unique @db.VarChar(60)
   aktif      Boolean      @default(true)
   garduInduk GarduInduk[]
+  pembangkit Pembangkit[]
   transmisi  Transmisi[]
 
   @@map("kategori_tegangan")
@@ -169,22 +184,22 @@ model SumberData {
 // ============================================================================
 
 model GarduInduk {
-  id                  Int               @id @default(autoincrement())
-  nama                String            @db.VarChar(150)
-  kodeAset            String?           @unique @map("kode_aset") @db.VarChar(60)
-  kabupatenKotaId     Int               @map("kabupaten_kota_id")
-  keteranganLokasi    String?           @map("keterangan_lokasi") @db.Text
-  latitude            Decimal           @db.Decimal(10, 7)
-  longitude           Decimal           @db.Decimal(10, 7)
-  teganganId          Int?              @map("tegangan_id")
-  kapasitas           Decimal?          @db.Decimal(10, 2)
-  jumlahTransformator Int?              @map("jumlah_transformator")
-  statusId            Int               @map("status_id")
-  sumberId            Int               @map("sumber_id")
-  diperbaruiOlehId    Int?              @map("diperbarui_oleh_id")
-  dibuatPada          DateTime          @default(now()) @map("dibuat_pada")
-  diperbaruiPada      DateTime          @updatedAt @map("diperbarui_pada")
-  dihapusPada         DateTime?         @map("dihapus_pada")
+  id                  Int       @id @default(autoincrement())
+  nama                String    @db.VarChar(150)
+  kodeAset            String?   @unique @map("kode_aset") @db.VarChar(60)
+  kabupatenKotaId     Int       @map("kabupaten_kota_id")
+  keteranganLokasi    String?   @map("keterangan_lokasi") @db.Text
+  latitude            Decimal   @db.Decimal(10, 7)
+  longitude           Decimal   @db.Decimal(10, 7)
+  teganganId          Int?      @map("tegangan_id")
+  kapasitas           Decimal?  @db.Decimal(10, 2)
+  jumlahTransformator Int?      @map("jumlah_transformator")
+  statusId            Int       @map("status_id")
+  sumberId            Int       @map("sumber_id")
+  diperbaruiOlehId    Int?      @map("diperbarui_oleh_id")
+  dibuatPada          DateTime  @default(now()) @map("dibuat_pada")
+  diperbaruiPada      DateTime  @updatedAt @map("diperbarui_pada")
+  dihapusPada         DateTime? @map("dihapus_pada")
 
   kabupatenKota   KabupatenKota     @relation(fields: [kabupatenKotaId], references: [id])
   tegangan        KategoriTegangan? @relation(fields: [teganganId], references: [id])
@@ -200,62 +215,79 @@ model GarduInduk {
 }
 
 model Pembangkit {
-  id                 Int             @id @default(autoincrement())
-  nama               String          @db.VarChar(150)
-  kodeAset           String?         @unique @map("kode_aset") @db.VarChar(60)
-  jenisId            Int             @map("jenis_id")
-  kabupatenKotaId    Int             @map("kabupaten_kota_id")
-  keteranganLokasi   String?         @map("keterangan_lokasi") @db.Text
-  latitude           Decimal         @db.Decimal(10, 7)
-  longitude          Decimal         @db.Decimal(10, 7)
-  kapasitasTerpasang Decimal?        @map("kapasitas_terpasang") @db.Decimal(10, 2)
-  jumlahUnit         Int?            @map("jumlah_unit")
-  tahunOperasi       Int?            @map("tahun_operasi")
-  statusId           Int             @map("status_id")
-  sumberId           Int             @map("sumber_id")
-  diperbaruiOlehId   Int?            @map("diperbarui_oleh_id")
-  dibuatPada         DateTime        @default(now()) @map("dibuat_pada")
-  diperbaruiPada     DateTime        @updatedAt @map("diperbarui_pada")
-  dihapusPada        DateTime?       @map("dihapus_pada")
+  id                  Int                       @id @default(autoincrement())
+  nama                String                    @db.VarChar(150)
+  kodeAset            String?                   @unique @map("kode_aset") @db.VarChar(60)
+  jenisId             Int                       @map("jenis_id")
+  kabupatenKotaId     Int                       @map("kabupaten_kota_id")
+  keteranganLokasi    String?                   @map("keterangan_lokasi") @db.Text
+  latitude            Decimal                   @db.Decimal(10, 7)
+  longitude           Decimal                   @db.Decimal(10, 7)
+  operator            String?                   @db.VarChar(150)
+  kelompokSimbol      KelompokSimbolPembangkit? @map("kelompok_simbol")
+  teganganId          Int?                      @map("tegangan_id")
+  kapasitasTerpasang  Decimal?                  @map("kapasitas_terpasang") @db.Decimal(10, 2)
+  jumlahUnit          Int?                      @map("jumlah_unit")
+  tahunOperasi        Int?                      @map("tahun_operasi")
+  kapasitasRencana    Decimal?                  @map("kapasitas_rencana") @db.Decimal(10, 2)
+  targetCod           Int?                      @map("target_cod")
+  progressPembangunan Int?                      @map("progress_pembangunan")
+  statusRencana       StatusRencanaPembangkit?  @map("status_rencana")
+  statusId            Int                       @map("status_id")
+  sumberId            Int                       @map("sumber_id")
+  diperbaruiOlehId    Int?                      @map("diperbarui_oleh_id")
+  dibuatPada          DateTime                  @default(now()) @map("dibuat_pada")
+  diperbaruiPada      DateTime                  @updatedAt @map("diperbarui_pada")
+  dihapusPada         DateTime?                 @map("dihapus_pada")
 
-  jenis          JenisPembangkit @relation(fields: [jenisId], references: [id])
-  kabupatenKota  KabupatenKota   @relation(fields: [kabupatenKotaId], references: [id])
-  status         StatusAset      @relation(fields: [statusId], references: [id])
-  sumber         SumberData      @relation(fields: [sumberId], references: [id])
-  diperbaruiOleh Pengguna?       @relation("PembangkitUpdatedBy", fields: [diperbaruiOlehId], references: [id])
+  jenis           JenisPembangkit   @relation(fields: [jenisId], references: [id])
+  kabupatenKota   KabupatenKota     @relation(fields: [kabupatenKotaId], references: [id])
+  tegangan        KategoriTegangan? @relation(fields: [teganganId], references: [id], onDelete: SetNull)
+  status          StatusAset        @relation(fields: [statusId], references: [id])
+  sumber          SumberData        @relation(fields: [sumberId], references: [id])
+  diperbaruiOleh  Pengguna?         @relation("PembangkitUpdatedBy", fields: [diperbaruiOlehId], references: [id])
+  transmisiAsal   Transmisi[]       @relation("TransmisiPembangkitAsal")
+  transmisiTujuan Transmisi[]       @relation("TransmisiPembangkitTujuan")
 
   @@index([jenisId])
   @@index([kabupatenKotaId])
+  @@index([teganganId])
   @@index([statusId])
   @@map("pembangkit")
 }
 
 model Transmisi {
-  id                Int               @id @default(autoincrement())
-  namaAtauIdentitas String            @map("nama_atau_identitas") @db.VarChar(180)
-  kodeAset          String?           @unique @map("kode_aset") @db.VarChar(60)
-  giAsalId          Int?              @map("gi_asal_id")
-  giTujuanId        Int?              @map("gi_tujuan_id")
-  teganganId        Int?              @map("tegangan_id")
-  panjangJalur      Decimal?          @map("panjang_jalur") @db.Decimal(10, 2)
-  jumlahSirkit      Int?              @map("jumlah_sirkit")
-  statusId          Int?              @map("status_id")
-  geometri          Json
-  sumberId          Int               @map("sumber_id")
-  diperbaruiOlehId  Int?              @map("diperbarui_oleh_id")
-  dibuatPada        DateTime          @default(now()) @map("dibuat_pada")
-  diperbaruiPada    DateTime          @updatedAt @map("diperbarui_pada")
-  dihapusPada       DateTime?         @map("dihapus_pada")
+  id                 Int       @id @default(autoincrement())
+  namaAtauIdentitas  String    @map("nama_atau_identitas") @db.VarChar(180)
+  kodeAset           String?   @unique @map("kode_aset") @db.VarChar(60)
+  giAsalId           Int?      @map("gi_asal_id")
+  giTujuanId         Int?      @map("gi_tujuan_id")
+  pembangkitAsalId   Int?      @map("pembangkit_asal_id")
+  pembangkitTujuanId Int?      @map("pembangkit_tujuan_id")
+  teganganId         Int?      @map("tegangan_id")
+  panjangJalur       Decimal?  @map("panjang_jalur") @db.Decimal(10, 2)
+  jumlahSirkit       Int?      @map("jumlah_sirkit")
+  statusId           Int?      @map("status_id")
+  geometri           Json
+  sumberId           Int       @map("sumber_id")
+  diperbaruiOlehId   Int?      @map("diperbarui_oleh_id")
+  dibuatPada         DateTime  @default(now()) @map("dibuat_pada")
+  diperbaruiPada     DateTime  @updatedAt @map("diperbarui_pada")
+  dihapusPada        DateTime? @map("dihapus_pada")
 
-  giAsal         GarduInduk?       @relation("TransmisiGiAsal", fields: [giAsalId], references: [id], onDelete: SetNull)
-  giTujuan       GarduInduk?       @relation("TransmisiGiTujuan", fields: [giTujuanId], references: [id], onDelete: SetNull)
-  tegangan       KategoriTegangan? @relation(fields: [teganganId], references: [id])
-  status         StatusAset?       @relation(fields: [statusId], references: [id])
-  sumber         SumberData        @relation(fields: [sumberId], references: [id])
-  diperbaruiOleh Pengguna?         @relation("TransmisiUpdatedBy", fields: [diperbaruiOlehId], references: [id])
+  giAsal           GarduInduk?       @relation("TransmisiGiAsal", fields: [giAsalId], references: [id], onDelete: SetNull)
+  giTujuan         GarduInduk?       @relation("TransmisiGiTujuan", fields: [giTujuanId], references: [id], onDelete: SetNull)
+  pembangkitAsal   Pembangkit?       @relation("TransmisiPembangkitAsal", fields: [pembangkitAsalId], references: [id], onDelete: SetNull)
+  pembangkitTujuan Pembangkit?       @relation("TransmisiPembangkitTujuan", fields: [pembangkitTujuanId], references: [id], onDelete: SetNull)
+  tegangan         KategoriTegangan? @relation(fields: [teganganId], references: [id])
+  status           StatusAset?       @relation(fields: [statusId], references: [id])
+  sumber           SumberData        @relation(fields: [sumberId], references: [id])
+  diperbaruiOleh   Pengguna?         @relation("TransmisiUpdatedBy", fields: [diperbaruiOlehId], references: [id])
 
   @@index([giAsalId])
   @@index([giTujuanId])
+  @@index([pembangkitAsalId])
+  @@index([pembangkitTujuanId])
   @@index([teganganId])
   @@map("transmisi")
 }
@@ -278,15 +310,15 @@ model DokumenPendukung {
 // ============================================================================
 
 model AuditLog {
-  id         Int       @id @default(autoincrement())
-  penggunaId Int?      @map("pengguna_id")
-  aksi       String    @db.VarChar(50)
-  entitas    String    @db.VarChar(60)
-  entitasId  Int?      @map("entitas_id")
-  nilaiLama  Json?     @map("nilai_lama")
-  nilaiBaru  Json?     @map("nilai_baru")
-  ipAddress  String?   @map("ip_address") @db.VarChar(45)
-  waktu      DateTime  @default(now())
+  id         Int      @id @default(autoincrement())
+  penggunaId Int?     @map("pengguna_id")
+  aksi       String   @db.VarChar(50)
+  entitas    String   @db.VarChar(60)
+  entitasId  Int?     @map("entitas_id")
+  nilaiLama  Json?    @map("nilai_lama")
+  nilaiBaru  Json?    @map("nilai_baru")
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  waktu      DateTime @default(now())
 
   pengguna Pengguna? @relation(fields: [penggunaId], references: [id], onDelete: SetNull)
 

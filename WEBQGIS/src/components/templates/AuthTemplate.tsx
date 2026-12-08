@@ -1,14 +1,18 @@
+'use client';
+
 import { MapPin, ShieldCheck, Zap } from 'lucide-react';
 import React from 'react';
 
 import { Card, CardContent } from '@/components/atoms';
 import ThemeToggle from '@/core/components/theme-toggle';
+import { usePublicSystemSettings } from '@/hooks/usePublicSystemSettings';
 
 export interface AuthTemplateProps {
   children: React.ReactNode;
 }
 
 export function AuthTemplate({ children }: AuthTemplateProps) {
+  const { settings } = usePublicSystemSettings();
   return (
     <div className="relative min-h-screen w-full bg-background lg:grid lg:grid-cols-12">
       <div className="absolute right-4 top-4 z-20">
@@ -21,10 +25,9 @@ export function AuthTemplate({ children }: AuthTemplateProps) {
             <Zap className="size-4 text-primary-foreground" />
             <span>PT PLN (PERSERO) UID ACEH</span>
           </div>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight">ACEH POWER MAP</h2>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight">{settings.appName}</h2>
           <p className="max-w-md text-sm leading-relaxed text-primary-foreground">
-            Sistem Informasi Geografis (WebGIS) terpadu untuk pemetaan dan pengelolaan infrastruktur
-            ketenagalistrikan di wilayah Provinsi Aceh.
+            {settings.appDescription}
           </p>
         </div>
 
@@ -50,7 +53,7 @@ export function AuthTemplate({ children }: AuthTemplateProps) {
         </div>
 
         <p className="relative z-10 text-primary-foreground text-xs">
-          © {new Date().getFullYear()} ACEH POWER MAP · PT PLN (Persero) UID Aceh
+          © {new Date().getFullYear()} {settings.appName} · PT PLN (Persero) UID Aceh
         </p>
       </aside>
 

@@ -4,10 +4,12 @@ import { LoaderCircle, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 
+import { usePublicSystemSettings } from '@/hooks/usePublicSystemSettings';
 import { axiosClient } from '@/lib/http/axios-client';
 
 export default function SessionRenewPage() {
   const router = useRouter();
+  const { settings } = usePublicSystemSettings();
   const [message, setMessage] = React.useState('Memperbarui sesi aman Anda...');
 
   React.useEffect(() => {
@@ -34,7 +36,7 @@ export default function SessionRenewPage() {
         <div className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
           {message.startsWith('Memperbarui') ? <LoaderCircle className="size-7 animate-spin" /> : <ShieldCheck className="size-7" />}
         </div>
-        <h1 className="text-xl font-bold text-foreground">ACEH POWER MAP</h1>
+        <h1 className="text-xl font-bold text-foreground">{settings.appName}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{message}</p>
       </div>
     </main>

@@ -26,7 +26,6 @@ type FormState = {
   teganganId: string;
   kapasitas: string;
   jumlahTransformator: string;
-  statusId: string;
   namaSumber: string;
   tanggalData: string;
 };
@@ -41,7 +40,6 @@ const emptyForm = (point?: { lat: number; lng: number } | null): FormState => ({
   teganganId: '',
   kapasitas: '',
   jumlahTransformator: '',
-  statusId: '',
   namaSumber: '',
   tanggalData: (() => {
     const today = new Date();
@@ -64,7 +62,6 @@ function toFormState(record?: GarduIndukRecord, point?: { lat: number; lng: numb
     teganganId: record.teganganId === null ? '' : String(record.teganganId),
     kapasitas: record.kapasitas === null ? '' : String(record.kapasitas),
     jumlahTransformator: record.jumlahTransformator === null ? '' : String(record.jumlahTransformator),
-    statusId: String(record.statusId),
     namaSumber: record.sumber.namaSumber,
     tanggalData: record.sumber.tanggalData,
   };
@@ -149,7 +146,7 @@ export function GarduIndukFormDialog({
       teganganId: form.teganganId ? Number(form.teganganId) : null,
       kapasitas: form.kapasitas ? Number(form.kapasitas) : null,
       jumlahTransformator: form.jumlahTransformator ? Number(form.jumlahTransformator) : null,
-      statusId: Number(form.statusId),
+      statusId: activeRecord?.statusId ?? Number(optionsQuery.data?.status.find((item) => item.nama === 'Beroperasi')?.id),
       sumberData: { namaSumber: form.namaSumber, tanggalData: form.tanggalData },
     };
 
@@ -199,13 +196,6 @@ export function GarduIndukFormDialog({
               </select>
             </label>
             <label className="space-y-1.5 text-xs font-semibold text-card-foreground">
-              Status <span className="text-destructive">*</span>
-              <select value={form.statusId} onChange={(event) => changeField('statusId', event.target.value)} className={fieldClass} required>
-                <option value="">Pilih status</option>
-                {options?.status.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
-              </select>
-            </label>
-            <label className="space-y-1.5 text-xs font-semibold text-card-foreground">
               Kapasitas
               <Input type="number" min="0" step="0.01" value={form.kapasitas} onChange={(event) => changeField('kapasitas', event.target.value)} placeholder="Opsional" />
             </label>
@@ -250,7 +240,7 @@ export function GarduIndukFormDialog({
 
           <DialogFooter className="lg:col-span-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={mutation.isPending}>Batal</Button>
-            <Button type="submit" disabled={mutation.isPending || optionsQuery.isError || !options}>
+            <Button type="submit" disabled={mutation.isPending || optionsQuery.isError || !options || (!activeRecord && !options.status.some((item) => item.nama === 'Beroperasi'))}>
               {mutation.isPending ? 'Menyimpan...' : activeRecord ? 'Simpan perubahan' : 'Simpan Gardu Induk'}
             </Button>
           </DialogFooter>

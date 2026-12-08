@@ -3,6 +3,28 @@ interface ColorConfig {
   foreground: string;
 }
 
+interface SidebarConfig {
+  background: string;
+  foreground: string;
+  primary: ColorConfig;
+  accent: ColorConfig;
+  border: string;
+  ring: string;
+}
+
+interface MapSymbolConfig {
+  tile: string;
+  tileBorder: string;
+  garduInduk: string;
+  kit: string;
+  kitMark: string;
+  pltdRing: string;
+  pltdFill: string;
+  pltdMark: string;
+  ebtFill: string;
+  ebtOutline: string;
+}
+
 interface ThemeConfig {
   light: {
     background: string;
@@ -17,6 +39,8 @@ interface ThemeConfig {
     warning: ColorConfig;
     success: ColorConfig;
     info: ColorConfig;
+    sidebar: SidebarConfig;
+    mapSymbols: MapSymbolConfig;
     border: string;
     input: string;
     ring: string;
@@ -34,6 +58,8 @@ interface ThemeConfig {
     warning: ColorConfig;
     success: ColorConfig;
     info: ColorConfig;
+    sidebar: SidebarConfig;
+    mapSymbols: MapSymbolConfig;
     border: string;
     input: string;
     ring: string;
@@ -84,6 +110,26 @@ export const themeConfig: ThemeConfig = {
       background: '#DFF4FC',
       foreground: '#075985',
     },
+    sidebar: {
+      background: '#0B3A66',
+      foreground: '#F5FAFF',
+      primary: { background: '#2787CF', foreground: '#FFFFFF' },
+      accent: { background: '#174F7D', foreground: '#FFFFFF' },
+      border: 'rgba(245, 250, 255, 0.16)',
+      ring: '#9BD5FF',
+    },
+    mapSymbols: {
+      tile: '#D6E0EA',
+      tileBorder: '#FFFFFF',
+      garduInduk: '#F00000',
+      kit: '#050505',
+      kitMark: '#FFFFFF',
+      pltdRing: '#0759D6',
+      pltdFill: '#F00000',
+      pltdMark: '#FFFFFF',
+      ebtFill: '#39B54A',
+      ebtOutline: '#101810',
+    },
     border: 'rgba(16, 42, 67, 0.14)',
     input: 'rgba(16, 42, 67, 0.20)',
     ring: 'rgba(0, 94, 184, 0.42)',
@@ -131,6 +177,26 @@ export const themeConfig: ThemeConfig = {
       background: '#123A50',
       foreground: '#B8EAFF',
     },
+    sidebar: {
+      background: '#081624',
+      foreground: '#EAF3FA',
+      primary: { background: '#58A6E7', foreground: '#061B2E' },
+      accent: { background: '#183149', foreground: '#EAF3FA' },
+      border: 'rgba(202, 224, 242, 0.14)',
+      ring: '#8CC8F7',
+    },
+    mapSymbols: {
+      tile: '#CBD5E1',
+      tileBorder: '#FFFFFF',
+      garduInduk: '#F00000',
+      kit: '#050505',
+      kitMark: '#FFFFFF',
+      pltdRing: '#0759D6',
+      pltdFill: '#F00000',
+      pltdMark: '#FFFFFF',
+      ebtFill: '#39B54A',
+      ebtOutline: '#101810',
+    },
     border: 'rgba(202, 224, 242, 0.16)',
     input: 'rgba(202, 224, 242, 0.22)',
     ring: 'rgba(88, 166, 231, 0.52)',
@@ -166,14 +232,24 @@ export function getThemeCssVariables(theme: ThemeValues): Record<`--${string}`, 
     '--border': theme.border,
     '--input': theme.input,
     '--ring': theme.ring,
-    '--sidebar': theme.card.background,
-    '--sidebar-foreground': theme.card.foreground,
-    '--sidebar-primary': theme.primary.background,
-    '--sidebar-primary-foreground': theme.primary.foreground,
-    '--sidebar-accent': theme.secondary.background,
-    '--sidebar-accent-foreground': theme.secondary.foreground,
-    '--sidebar-border': theme.border,
-    '--sidebar-ring': theme.ring,
+    '--sidebar': theme.sidebar.background,
+    '--sidebar-foreground': theme.sidebar.foreground,
+    '--sidebar-primary': theme.sidebar.primary.background,
+    '--sidebar-primary-foreground': theme.sidebar.primary.foreground,
+    '--sidebar-accent': theme.sidebar.accent.background,
+    '--sidebar-accent-foreground': theme.sidebar.accent.foreground,
+    '--sidebar-border': theme.sidebar.border,
+    '--sidebar-ring': theme.sidebar.ring,
+    '--map-symbol-tile': theme.mapSymbols.tile,
+    '--map-symbol-tile-border': theme.mapSymbols.tileBorder,
+    '--map-symbol-gi': theme.mapSymbols.garduInduk,
+    '--map-symbol-kit': theme.mapSymbols.kit,
+    '--map-symbol-kit-mark': theme.mapSymbols.kitMark,
+    '--map-symbol-pltd-ring': theme.mapSymbols.pltdRing,
+    '--map-symbol-pltd-fill': theme.mapSymbols.pltdFill,
+    '--map-symbol-pltd-mark': theme.mapSymbols.pltdMark,
+    '--map-symbol-ebt-fill': theme.mapSymbols.ebtFill,
+    '--map-symbol-ebt-outline': theme.mapSymbols.ebtOutline,
     '--chart-1': theme.primary.background,
     '--chart-2': theme.info.background,
     '--chart-3': theme.success.background,

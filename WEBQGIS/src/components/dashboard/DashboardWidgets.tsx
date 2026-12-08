@@ -28,10 +28,10 @@ export function StatCards({ stats }: { stats: { label: string; value: number; to
       {stats.map((stat) => {
         const Icon = getStatIcon(stat.label);
         return (
-          <article id={stat.label.toLowerCase().replaceAll(' ', '-')} key={stat.label} className="group rounded-[22px] border border-border bg-card p-5 text-card-foreground shadow-sm ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md">
+          <article id={stat.label.toLowerCase().replaceAll(' ', '-')} key={stat.label} className="group rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5">
             <div className="flex items-start justify-between gap-3">
-              <div><p className="text-muted-foreground text-sm font-semibold">{stat.label}</p><p className="text-foreground mt-2 text-3xl font-black tracking-tight">{stat.value.toLocaleString('id-ID')}</p><p className="text-muted-foreground mt-1 text-xs">{stat.detail}</p></div>
-              <div className={`grid size-12 place-items-center rounded-2xl ring-1 ${toneClasses[stat.tone]}`}><Icon className="size-6" /></div>
+              <div className="min-w-0"><p className="text-muted-foreground text-sm font-semibold">{stat.label}</p><p className="text-foreground mt-2 text-2xl font-black tracking-tight sm:text-3xl">{stat.value.toLocaleString('id-ID')}</p><p className="text-muted-foreground mt-1 text-xs">{stat.detail}</p></div>
+              <div className={`grid size-11 shrink-0 place-items-center rounded-xl ring-1 sm:size-12 ${toneClasses[stat.tone]}`}><Icon className="size-5 sm:size-6" /></div>
             </div>
           </article>
         );
@@ -43,7 +43,7 @@ export function StatCards({ stats }: { stats: { label: string; value: number; to
 export function DistrictChart({ districts }: { districts: { name: string; gardu: number; pembangkit: number }[] }) {
   const maximum = Math.max(1, ...districts.flatMap((item) => [item.gardu, item.pembangkit]));
   return (
-    <section className="min-w-0 rounded-[24px] border border-border bg-card p-4 text-card-foreground shadow-sm ring-1 ring-border sm:p-6">
+    <section className="min-w-0 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5">
       <div className="flex items-start justify-between gap-3"><div><h2 className="text-foreground text-base font-bold">Sebaran Infrastruktur</h2><p className="text-muted-foreground mt-1 text-xs">Gardu induk dan pembangkit per kabupaten/kota</p></div><span className="grid size-10 place-items-center rounded-xl bg-info text-info-foreground"><MapPin className="size-5" /></span></div>
       <div className="text-muted-foreground mt-5 flex gap-4 text-[11px] font-semibold"><span className="flex items-center gap-1.5"><i className="bg-primary size-2.5 rounded-sm" />Gardu Induk</span><span className="flex items-center gap-1.5"><i className="bg-warning size-2.5 rounded-sm" />Pembangkit</span></div>
       <div className="mt-4 overflow-x-auto pb-2">
@@ -76,7 +76,7 @@ export function GenerationMix({ kinds }: { kinds: { name: string; count: number 
   });
   const style = { background: total ? `conic-gradient(${segments.join(',')})` : 'var(--muted)' } as CSSProperties;
   return (
-    <section className="min-w-0 rounded-[24px] border border-border bg-card p-4 text-card-foreground shadow-sm ring-1 ring-border sm:p-6">
+    <section className="min-w-0 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5">
       <div className="flex items-center justify-between"><div><h2 className="text-foreground text-base font-bold">Jenis Pembangkit</h2><p className="text-muted-foreground mt-1 text-xs">Komposisi berdasarkan tipe</p></div><span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-foreground"><Zap className="size-5 fill-current" /></span></div>
       <div className="mt-5 flex min-w-0 flex-wrap items-center justify-center gap-4 sm:flex-nowrap sm:justify-start sm:gap-5">
         <div className="relative grid size-24 shrink-0 place-items-center rounded-full sm:size-32" style={style}><div className="bg-card text-card-foreground relative grid size-[64px] place-items-center rounded-full text-center shadow-inner sm:size-[76px]"><div><p className="text-foreground text-xl font-black">{total.toLocaleString('id-ID')}</p><p className="text-muted-foreground text-[9px] font-semibold uppercase tracking-wide">unit</p></div></div></div>
@@ -92,7 +92,7 @@ export function GenerationMix({ kinds }: { kinds: { name: string; count: number 
 type DashboardActivity = { id: number; action: string; entity: string; actor: string; date: Date };
 export function ActivityList({ activities, title = 'Aktivitas Terbaru' }: { activities: DashboardActivity[]; title?: string }) {
   return (
-    <section id="aktivitas" className="min-w-0 rounded-[24px] border border-border bg-card p-4 text-card-foreground shadow-sm ring-1 ring-border sm:p-6">
+    <section id="aktivitas" className="min-w-0 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5">
       <div className="flex items-center justify-between"><div className="flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-xl bg-info text-info-foreground"><Clock3 className="size-5" /></span><div><h2 className="text-foreground text-base font-bold">{title}</h2><p className="text-muted-foreground text-xs">Log aktivitas terbaru</p></div></div><span className="text-primary text-xs font-semibold">Audit</span></div>
       <div className="mt-4 divide-y divide-border/50">
         {activities.map((item) => <div key={item.id} className="flex items-center gap-3 py-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-success text-success-foreground"><ActivityIcon className="size-4" /></span><div className="min-w-0 flex-1"><p className="text-foreground truncate text-xs font-bold capitalize">{formatDashboardAction(item.action)} · {item.entity.toLowerCase().replaceAll('_', ' ')}</p><p className="text-muted-foreground mt-0.5 text-[10px]">oleh {item.actor} · {item.date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' })}</p></div></div>)}
@@ -105,7 +105,7 @@ export function ActivityList({ activities, title = 'Aktivitas Terbaru' }: { acti
 type Incomplete = { label: string; count: number; description: string };
 export function DataQuality({ items }: { items: Incomplete[] }) {
   return (
-    <section className="min-w-0 rounded-[24px] border border-border bg-card p-4 text-card-foreground shadow-sm ring-1 ring-border sm:p-6">
+    <section className="min-w-0 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5">
       <div className="flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-xl bg-warning text-warning-foreground"><CircleAlert className="size-5" /></span><div><h2 className="text-foreground text-base font-bold">Kelengkapan Data</h2><p className="text-muted-foreground text-xs">Atribut infrastruktur yang perlu ditinjau</p></div></div>
       <div className="mt-4 divide-y divide-border/50">
         {items.map((item) => <div key={item.label} className="flex items-center gap-3 py-3"><div className="min-w-0 flex-1"><p className="text-foreground text-sm font-bold">{item.label}</p><p className="text-muted-foreground mt-0.5 line-clamp-1 text-[11px]">{item.description}</p></div><span className={`rounded-full px-3 py-1 text-[10px] font-bold ${item.count ? 'bg-warning text-warning-foreground' : 'bg-success text-success-foreground'}`}>{item.count ? `${item.count} perlu dilengkapi` : 'Lengkap'}</span><span className="text-muted-foreground">›</span></div>)}
@@ -116,7 +116,7 @@ export function DataQuality({ items }: { items: Incomplete[] }) {
 
 export function AssignmentMap({ assignmentCount }: { assignmentCount: number }) {
   return (
-    <section className="min-w-0 overflow-hidden rounded-[24px] border border-border bg-card text-card-foreground shadow-sm ring-1 ring-border">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm">
       <div className="flex items-center justify-between px-5 pb-3 pt-5 sm:px-6"><div><h2 className="text-foreground text-base font-bold">Cakupan Penugasan</h2><p className="text-muted-foreground mt-1 text-xs">Ringkasan area kerja Anda</p></div><span className="grid size-10 place-items-center rounded-xl bg-info text-info-foreground"><MapPin className="size-5" /></span></div>
       <div className="relative h-[245px] overflow-hidden bg-gradient-to-br from-info/20 via-secondary to-success/20">
         <div className="absolute inset-0 opacity-35" style={{ backgroundImage: 'radial-gradient(var(--info) 1px,transparent 1px)', backgroundSize: '18px 18px' }} />
@@ -135,7 +135,7 @@ export function AssignmentMap({ assignmentCount }: { assignmentCount: number }) 
 export function QuickAction({ label, description, href, tone = 'sky' }: { label: string; description: string; href?: string; tone?: 'sky' | 'amber' | 'teal' }) {
   const tones = { sky: 'bg-primary/10 text-primary', amber: 'bg-accent text-accent-foreground', teal: 'bg-info text-info-foreground' };
   const content = <><span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tones[tone]}`}><Plus className="size-5" /></span><span className="min-w-0 flex-1"><span className="text-foreground block text-sm font-bold">{label}</span><span className="text-muted-foreground mt-0.5 block truncate text-[11px]">{description}</span></span>{href && <ArrowRight className="text-muted-foreground size-4 transition group-hover:translate-x-1 group-hover:text-primary" />}</>;
-  const className = 'group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm ring-1 ring-border transition';
+  const className = 'group flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3 text-card-foreground shadow-sm transition sm:p-4';
   return href ? <Link href={href} className={`${className} hover:-translate-y-0.5 hover:shadow-md`}>{content}</Link> : <div className={className}>{content}</div>;
 }
 

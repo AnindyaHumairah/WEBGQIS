@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { themeConfig } from '@/configs/theme.config';
+import { DEFAULT_SYSTEM_SETTINGS, type PublicSystemSettings } from '@/lib/system-settings/config';
 
 export const siteConfig = {
   name: 'Next.js Shadcn Base',
@@ -10,12 +11,13 @@ export const siteConfig = {
   keywords: ['next.js', 'react', 'aplikasi web', 'indonesia', 'modern ui', 'shadcn'],
 };
 
-export const metadata: Metadata = {
+export function createSiteMetadata(settings: PublicSystemSettings): Metadata {
+  return {
   title: {
-    default: siteConfig.name,
-    template: `%s | ${siteConfig.name}`,
+    default: settings.appName,
+    template: `%s | ${settings.appName}`,
   },
-  description: siteConfig.description,
+  description: settings.appDescription,
   keywords: siteConfig.keywords,
   icons: {
     icon: [{ url: '/images/logo.png', type: 'image/png' }, { url: '/favicon/favicon.ico' }],
@@ -39,22 +41,22 @@ export const metadata: Metadata = {
     locale: siteConfig.locale,
     alternateLocale: 'en_US',
     url: siteConfig.url,
-    title: siteConfig.name,
-    description: siteConfig.description,
-    siteName: siteConfig.name,
+    title: settings.appName,
+    description: settings.appDescription,
+    siteName: settings.appName,
     images: [
       {
         url: '/images/logo.png',
         width: 1200,
         height: 630,
-        alt: siteConfig.name,
+        alt: settings.appName,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: siteConfig.name,
-    description: siteConfig.description,
+    title: settings.appName,
+    description: settings.appDescription,
     images: ['/images/logo.png'],
   },
   other: {
@@ -74,8 +76,11 @@ export const metadata: Metadata = {
     },
   },
   appleWebApp: {
-    title: siteConfig.name,
+    title: settings.appName,
     statusBarStyle: 'default',
     capable: true,
   },
-};
+  };
+}
+
+export const metadata = createSiteMetadata(DEFAULT_SYSTEM_SETTINGS);

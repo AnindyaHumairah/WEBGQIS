@@ -1,15 +1,15 @@
-import type { RoleName } from '@/generated/prisma/client';
 import { type JWTPayload, jwtVerify, SignJWT } from 'jose';
 import { cookies } from 'next/headers';
 
 import {
   APP_REFRESH_TOKEN_COOKIE_EXPIRES_IN,
-  APP_SESSION_COOKIE_REFRESH,
   APP_SESSION_COOKIE_EXPIRES_IN,
   APP_SESSION_COOKIE_KEY,
+  APP_SESSION_COOKIE_REFRESH,
   APP_SESSION_COOKIE_ROLE,
 } from '@/configs/cookies.config';
 import { env } from '@/configs/env.config';
+import type { RoleName } from '@/generated/prisma/client';
 
 export interface SessionJwtPayload extends JWTPayload {
   sub: string;

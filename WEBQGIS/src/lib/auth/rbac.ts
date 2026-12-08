@@ -1,8 +1,8 @@
 import type { RoleName } from '@/generated/prisma/client';
-
 import { apiError } from '@/lib/api-response';
 import { getSessionPayloadFromCookie } from '@/lib/auth/jwt';
 import { prisma } from '@/lib/prisma';
+import { isMaintenanceModeEnabled } from '@/lib/system-settings/data';
 
 export interface AuthenticatedUser {
   id: number;
@@ -78,6 +78,17 @@ export async function requireRole(allowedRoles: RoleName[]) {
         kode: 'TIDAK_BERHAK',
         pesan: 'Anda tidak memiliki izin untuk mengakses sumber daya ini.',
         status: 403,
+      }),
+    };
+  }
+
+  if (auth.user.role === 'PETUGAS' && await isMaintenanceModeEnabled()) {
+    return {
+      user: null,
+      response: apiError({
+        kode: 'MODE_PEMELIHARAAN',
+        pesan: 'Sistem sedang dalam pemeliharaan. Silakan coba kembali nanti.',
+        status: 503,
       }),
     };
   }

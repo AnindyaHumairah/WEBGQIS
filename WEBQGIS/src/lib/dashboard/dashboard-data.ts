@@ -9,7 +9,12 @@ export async function getAdminDashboardData() {
     prisma.transmisi.count({ where: activeAsset }),
     prisma.pengguna.count({ where: { aktif: true } }),
     prisma.garduInduk.count({ where: { ...activeAsset, OR: [{ teganganId: null }, { kapasitas: null }, { jumlahTransformator: null }] } }),
-    prisma.pembangkit.count({ where: { ...activeAsset, OR: [{ kapasitasTerpasang: null }, { jumlahUnit: null }, { tahunOperasi: null }] } }),
+    prisma.pembangkit.count({ where: { ...activeAsset, OR: [
+      { kapasitasTerpasang: null },
+      { operator: null },
+      { kelompokSimbol: null },
+      { AND: [{ status: { nama: 'Rencana' } }, { OR: [{ kapasitasRencana: null }, { targetCod: null }, { progressPembangunan: null }, { statusRencana: null }] }] },
+    ] } }),
     prisma.transmisi.count({ where: { ...activeAsset, OR: [{ giAsalId: null }, { giTujuanId: null }, { teganganId: null }, { panjangJalur: null }] } }),
     prisma.kabupatenKota.findMany({
       select: { id: true, nama: true, _count: { select: { garduInduk: true, pembangkit: true } } },
@@ -44,7 +49,7 @@ export async function getAdminDashboardData() {
     kinds: kinds.map((item) => ({ name: item.nama, count: item._count.pembangkit })),
     incomplete: [
       { label: 'Gardu Induk', count: incompleteGardu, description: 'Atribut tegangan, kapasitas, atau transformator belum lengkap' },
-      { label: 'Pembangkit', count: incompletePembangkit, description: 'Kapasitas, unit, atau tahun operasi belum lengkap' },
+      { label: 'Pembangkit', count: incompletePembangkit, description: 'Kapasitas, operator, simbol, atau detail rencana belum lengkap' },
       { label: 'Jaringan Transmisi', count: incompleteTransmisi, description: 'Asal, tujuan, tegangan, atau panjang jalur belum lengkap' },
     ],
     activities: activities.map((item) => ({
@@ -64,7 +69,12 @@ export async function getPetugasDashboardData(userId: number) {
     prisma.pembangkit.count({ where: assigned }),
     prisma.transmisi.count({ where: assigned }),
     prisma.garduInduk.count({ where: { ...assigned, OR: [{ teganganId: null }, { kapasitas: null }, { jumlahTransformator: null }] } }),
-    prisma.pembangkit.count({ where: { ...assigned, OR: [{ kapasitasTerpasang: null }, { jumlahUnit: null }, { tahunOperasi: null }] } }),
+    prisma.pembangkit.count({ where: { ...assigned, OR: [
+      { kapasitasTerpasang: null },
+      { operator: null },
+      { kelompokSimbol: null },
+      { AND: [{ status: { nama: 'Rencana' } }, { OR: [{ kapasitasRencana: null }, { targetCod: null }, { progressPembangunan: null }, { statusRencana: null }] }] },
+    ] } }),
     prisma.transmisi.count({ where: { ...assigned, OR: [{ giAsalId: null }, { giTujuanId: null }, { teganganId: null }, { panjangJalur: null }] } }),
     prisma.auditLog.findMany({
       where: { penggunaId: userId },
@@ -100,6 +110,9 @@ export function formatDashboardAction(action: string) {
     UPDATE: 'Memperbarui data',
     DELETE: 'Menghapus data',
     RESET_PASSWORD: 'Mengatur ulang kata sandi',
+    FORGOT_PASSWORD: 'Meminta reset kata sandi',
+    EMAIL_VERIFIED: 'Memverifikasi email',
+    CONFIG_UPDATE: 'Memperbarui konfigurasi sistem',
   };
   return labels[action] ?? action.toLowerCase().replaceAll('_', ' ');
 }

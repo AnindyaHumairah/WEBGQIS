@@ -15,8 +15,14 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { Badge, Button, Input } from '@/components/atoms';
 import { GarduIndukFormDialog } from '@/components/dashboard/GarduIndukFormDialog';
+import { PembangkitFormDialog } from '@/components/dashboard/PembangkitFormDialog';
+import { PEMBANGKIT_SYMBOL_GROUPS } from '@/configs/pembangkit.config';
+import { TRANSMISSION_TYPES } from '@/configs/transmisi.config';
+import { MapSymbolPreview, type MapSymbolName } from '@/components/dashboard/MapSymbol';
 import { axiosClient } from '@/lib/http/axios-client';
 import type { GarduIndukMapItem } from '@/types/api/gardu-induk';
+import type { PembangkitMapItem } from '@/types/api/pembangkit';
+import type { TransmisiMapItem } from '@/types/api/transmisi';
 
 const LeafletMapCanvas = dynamic(() => import('./LeafletMapCanvas'), {
   ssr: false,
@@ -33,6 +39,12 @@ const categories = [
   { value: 'TRANSMISI', label: 'Jaringan Transmisi', markerClass: 'bg-info' },
   { value: 'LAINNYA', label: 'Lokasi lainnya', markerClass: 'bg-warning' },
 ] as const;
+
+const mapSymbolByGroup = {
+  KIT_INTERKONEKSI_TRANSMISI: 'kit',
+  PLTD: 'pltd',
+  EBT: 'ebt',
+} satisfies Record<(typeof PEMBANGKIT_SYMBOL_GROUPS)[number]['value'], MapSymbolName>;
 
 type MarkerCategory = (typeof categories)[number]['value'];
 
@@ -78,10 +90,13 @@ function parseStoredMarkers(value: string | null): WebGISMarker[] {
 
 export function WebGISMapWorkspace({ userId }: { userId: number }) {
   const storageKey = useMemo(() => `aceh-power-map:webgis-markers:${userId}`, [userId]);
-  const [placementMode, setPlacementMode] = useState<'GARDU_INDUK' | 'MANUAL' | null>(null);
+  const [placementMode, setPlacementMode] = useState<'GARDU_INDUK' | 'PEMBANGKIT' | 'MANUAL' | null>(null);
   const [giFormOpen, setGiFormOpen] = useState(false);
   const [giFormRecordId, setGiFormRecordId] = useState<number | null>(null);
   const [giCreatePoint, setGiCreatePoint] = useState<MapPoint | null>(null);
+  const [pembangkitFormOpen, setPembangkitFormOpen] = useState(false);
+  const [pembangkitFormRecordId, setPembangkitFormRecordId] = useState<number | null>(null);
+  const [pembangkitCreatePoint, setPembangkitCreatePoint] = useState<MapPoint | null>(null);
   const [markers, setMarkers] = useState<WebGISMarker[]>([]);
   const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
   const [draftPoint, setDraftPoint] = useState<MapPoint | null>(null);
@@ -92,6 +107,14 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
   const garduIndukQuery = useQuery({
     queryKey: ['gardu-induk', 'map'],
     queryFn: async () => (await axiosClient.get<{ data: { items: GarduIndukMapItem[] } }>('/gardu-induk/map')).data.data.items,
+  });
+  const pembangkitQuery = useQuery({
+    queryKey: ['pembangkit', 'map'],
+    queryFn: async () => (await axiosClient.get<{ data: { items: PembangkitMapItem[] } }>('/pembangkit/map')).data.data.items,
+  });
+  const transmisiQuery = useQuery({
+    queryKey: ['transmisi', 'map'],
+    queryFn: async () => (await axiosClient.get<{ data: { items: TransmisiMapItem[] } }>('/transmisi/map')).data.data.items,
   });
 
   useEffect(() => {
@@ -121,6 +144,10 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
     ...item,
     count: markers.filter((marker) => marker.category === item.value).length,
   })), [markers]);
+  const symbolCounts = useMemo(() => PEMBANGKIT_SYMBOL_GROUPS.map((group) => ({
+    ...group,
+    count: pembangkitQuery.data?.filter((item) => item.kelompokSimbol === group.value).length ?? 0,
+  })), [pembangkitQuery.data]);
 
   function cancelDraft() {
     setDraftPoint(null);
@@ -168,11 +195,20 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
     setDraftPoint(null);
   }
 
+  function startPembangkitPlacement() {
+    setPlacementMode((current) => current === 'PEMBANGKIT' ? null : 'PEMBANGKIT');
+    setDraftPoint(null);
+  }
+
   function handleMapPointSelected(point: MapPoint) {
     if (placementMode === 'GARDU_INDUK') {
       setGiFormRecordId(null);
       setGiCreatePoint(point);
       setGiFormOpen(true);
+    } else if (placementMode === 'PEMBANGKIT') {
+      setPembangkitFormRecordId(null);
+      setPembangkitCreatePoint(point);
+      setPembangkitFormOpen(true);
     } else if (placementMode === 'MANUAL') {
       setDraftPoint(point);
     }
@@ -185,6 +221,12 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
     setGiFormOpen(true);
   }
 
+  function openPembangkitEdit(id: number) {
+    setPembangkitCreatePoint(null);
+    setPembangkitFormRecordId(id);
+    setPembangkitFormOpen(true);
+  }
+
   return (
     <section className="space-y-4" aria-label="Peta WebGIS Aceh">
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -195,7 +237,7 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
           <div>
             <h2 className="text-sm font-bold text-card-foreground">Peta infrastruktur Aceh</h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Marker GI resmi tersinkron dari database; penanda manual tetap tersimpan terpisah di browser ini.
+            Marker Gardu Induk, pembangkit, dan jalur transmisi tersinkron dari database; penanda manual tersimpan di browser ini.
             </p>
           </div>
         </div>
@@ -208,6 +250,9 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
           <Button size="sm" variant={placementMode === 'GARDU_INDUK' ? 'secondary' : 'default'} onClick={startGarduIndukPlacement} aria-pressed={placementMode === 'GARDU_INDUK'}>
             <Plus className="size-4" />{placementMode === 'GARDU_INDUK' ? 'Klik lokasi GI' : 'Tambah Gardu Induk'}
           </Button>
+          <Button size="sm" variant={placementMode === 'PEMBANGKIT' ? 'secondary' : 'outline'} onClick={startPembangkitPlacement} aria-pressed={placementMode === 'PEMBANGKIT'}>
+            <Plus className="size-4" />{placementMode === 'PEMBANGKIT' ? 'Klik lokasi pembangkit' : 'Tambah Pembangkit'}
+          </Button>
           <Button size="sm" variant={placementMode === 'MANUAL' ? 'secondary' : 'outline'} onClick={startManualPlacement} aria-pressed={placementMode === 'MANUAL'}>
             <MapPin className="size-4" />{placementMode === 'MANUAL' ? 'Klik lokasi manual' : 'Tambah penanda manual'}
           </Button>
@@ -217,12 +262,18 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
       {placementMode ? (
         <div className="flex items-start gap-2 rounded-xl border border-info/30 bg-info/30 px-4 py-3 text-xs text-info-foreground">
           <MousePointer2 className="mt-0.5 size-4 shrink-0" />
-          <p>{placementMode === 'GARDU_INDUK' ? 'Klik lokasi Gardu Induk pada peta untuk membuka formulir data.' : 'Klik peta untuk menambahkan penanda manual.'}</p>
+          <p>{placementMode === 'GARDU_INDUK' ? 'Klik lokasi Gardu Induk pada peta untuk membuka formulir data.' : placementMode === 'PEMBANGKIT' ? 'Klik lokasi pembangkit pada peta untuk membuka formulir data.' : 'Klik peta untuk menambahkan penanda manual.'}</p>
         </div>
       ) : null}
 
       {garduIndukQuery.isError ? (
         <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-xs text-destructive">Data Gardu Induk tidak dapat dimuat dari server.</div>
+      ) : null}
+      {pembangkitQuery.isError ? (
+        <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-xs text-destructive">Data pembangkit tidak dapat dimuat dari server.</div>
+      ) : null}
+      {transmisiQuery.isError ? (
+        <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-xs text-destructive">Jalur transmisi tidak dapat dimuat dari server.</div>
       ) : null}
 
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.8fr)_minmax(300px,0.8fr)]">
@@ -230,11 +281,14 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
           <LeafletMapCanvas
             markers={markers}
             garduIndukItems={garduIndukQuery.data ?? []}
+            pembangkitItems={pembangkitQuery.data ?? []}
+            transmisiItems={transmisiQuery.data ?? []}
             draftPoint={draftPoint}
             placementMode={placementMode !== null}
             focusRequest={focusRequest}
             onMapPointSelected={handleMapPointSelected}
             onEditGarduInduk={openGarduIndukEdit}
+            onEditPembangkit={openPembangkitEdit}
             onMarkerMoved={(id, point) => {
               setMarkers((current) => current.map((marker) => (marker.id === id ? { ...marker, ...point } : marker)));
             }}
@@ -249,7 +303,7 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-card-foreground">Kategori penanda</h3>
-              <p className="mt-1 text-xs text-muted-foreground">{garduIndukQuery.data?.length ?? 0} GI resmi · {markers.length} penanda manual</p>
+              <p className="mt-1 text-xs text-muted-foreground">{garduIndukQuery.data?.length ?? 0} GI | {pembangkitQuery.data?.length ?? 0} pembangkit | {transmisiQuery.data?.length ?? 0} jalur | {markers.length} penanda manual</p>
               </div>
               <Badge variant="secondary">Aceh</Badge>
             </div>
@@ -257,12 +311,39 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
               {categoryCounts.map((item) => (
                 <div key={item.value} className="flex items-center justify-between gap-3 text-xs">
                   <span className="flex min-w-0 items-center gap-2 text-card-foreground">
-                    <span className={`size-2.5 shrink-0 rounded-full ${item.markerClass}`} />
+                    {item.value === 'GARDU_INDUK'
+                      ? <MapSymbolPreview symbol="gardu-induk" />
+                      : <span className={`size-2.5 shrink-0 rounded-full ${item.markerClass}`} />}
                     <span className="truncate">{item.label}</span>
                   </span>
                   <span className="text-muted-foreground tabular-nums">{item.count}</span>
                 </div>
               ))}
+            </div>
+            <div className="mt-4 border-t border-border pt-4">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Kelompok simbol pembangkit</p>
+              <div className="space-y-2.5">
+                {symbolCounts.map((item) => (
+                  <div key={item.value} className="flex items-center justify-between gap-3 text-xs">
+                    <span className="flex min-w-0 items-center gap-2 text-card-foreground">
+                      <MapSymbolPreview symbol={mapSymbolByGroup[item.value]} />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <span className="text-muted-foreground tabular-nums">{item.count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 border-t border-border pt-4">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Jalur transmisi</p>
+              <div className="space-y-2.5">
+                {TRANSMISSION_TYPES.map((item) => (
+                  <div key={item.value} className="flex items-center justify-between gap-3 text-xs">
+                    <span className="flex min-w-0 items-center gap-2 text-card-foreground"><span className={`h-1 w-8 shrink-0 rounded-full ${item.colorClass}`} /><span className="truncate">{item.label} · {item.voltage}</span></span>
+                    <span className="text-muted-foreground tabular-nums">{transmisiQuery.data?.filter((route) => route.jenisJalur === item.value).length ?? 0}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -354,6 +435,18 @@ export function WebGISMapWorkspace({ userId }: { userId: number }) {
         }}
         recordId={giFormRecordId}
         initialPoint={giCreatePoint}
+      />
+      <PembangkitFormDialog
+        open={pembangkitFormOpen}
+        onOpenChange={(open) => {
+          setPembangkitFormOpen(open);
+          if (!open) {
+            setPembangkitFormRecordId(null);
+            setPembangkitCreatePoint(null);
+          }
+        }}
+        recordId={pembangkitFormRecordId}
+        initialPoint={pembangkitCreatePoint}
       />
     </section>
   );

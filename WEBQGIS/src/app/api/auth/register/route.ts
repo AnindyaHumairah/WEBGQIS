@@ -1,6 +1,6 @@
-import { RoleName } from '@/generated/prisma/client';
 import { NextRequest } from 'next/server';
 
+import { RoleName } from '@/generated/prisma/client';
 import { apiError, apiSuccess } from '@/lib/api-response';
 import { sendVerificationEmailToUser } from '@/lib/auth/email-verification';
 import { hashPassword } from '@/lib/auth/password';

@@ -14,6 +14,7 @@ export type ApiErrorCode =
   | 'TOKEN_TIDAK_VALID'
   | 'TOKEN_KEDALUWARSA'
   | 'TERLALU_BANYAK_PERMINTAAN'
+  | 'MODE_PEMELIHARAAN'
   | 'KESALAHAN_SERVER';
 
 export interface FieldErrorItem {

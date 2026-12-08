@@ -16,28 +16,28 @@ export default async function AdminDashboardPage() {
 
   return (
     <DashboardShell user={user} role="ADMIN">
-      <div className="min-w-0 space-y-5 sm:space-y-6">
-        <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-r from-secondary via-card to-info/20 px-5 py-6 ring-1 ring-border sm:px-7 sm:py-7">
+      <div className="min-w-0 space-y-4 sm:space-y-5">
+        <section className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-r from-secondary via-card to-info/20 px-4 py-5 shadow-sm sm:px-6 sm:py-6">
           <div className="absolute -right-10 -top-16 size-64 rounded-full bg-card/45 blur-3xl" />
           <div className="relative flex min-w-0 flex-col justify-between gap-5 md:flex-row md:items-end">
-            <div className="min-w-0"><span className="text-primary inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em]"><ShieldCheck className="size-3.5" />Panel administrator</span><h1 className="text-foreground mt-3 break-words text-3xl font-black tracking-tight sm:text-4xl">Dashboard Admin <Sparkles className="text-accent-foreground inline size-6" /></h1><p className="text-muted-foreground mt-2 text-sm leading-relaxed">Selamat datang, <strong className="text-foreground">{user.nama}</strong>. Kelola dan pantau infrastruktur kelistrikan Aceh.</p></div>
+            <div className="min-w-0"><span className="text-primary inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em]"><ShieldCheck className="size-3.5" />Panel administrator</span><h1 className="text-foreground mt-3 break-words text-2xl font-black tracking-tight sm:text-3xl lg:text-4xl">Dashboard Admin <Sparkles className="text-accent-foreground inline size-5 sm:size-6" /></h1><p className="text-muted-foreground mt-2 text-sm leading-relaxed">Selamat datang, <strong className="text-foreground">{user.nama}</strong>. Kelola dan pantau infrastruktur kelistrikan Aceh.</p></div>
             <div className="text-muted-foreground inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2.5 text-xs font-semibold shadow-sm"><CalendarDays className="text-primary size-4" />{currentDate}</div>
           </div>
         </section>
 
         <StatCards stats={data.stats} />
 
-        <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <DistrictChart districts={data.districts} />
           <GenerationMix kinds={data.kinds} />
         </div>
 
-        <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <ActivityList activities={data.activities} />
           <DataQuality items={data.incomplete} />
         </div>
 
-        <section id="konfigurasi" className="rounded-[24px] border border-border bg-gradient-to-r from-secondary via-card to-info/20 p-5 shadow-sm ring-1 ring-border sm:p-6">
+        <section id="akses-cepat" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
           <div className="mb-4 flex items-center justify-between"><div><h2 className="text-foreground text-base font-bold">Akses Cepat</h2><p className="text-muted-foreground mt-1 text-xs">Jelajahi modul pengelolaan utama</p></div><ArrowRight className="text-primary size-5" /></div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <QuickAction label="Peta WebGIS" description="Lihat aset pada peta interaktif" href="/dashboard/peta-webgis" tone="teal" />

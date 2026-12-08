@@ -140,6 +140,32 @@ input[type='number'] {
   background: transparent;
 }
 
+.map-symbol-leaflet {
+  border: 0;
+  background: transparent;
+}
+
+.map-symbol-svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--foreground) 24%, transparent));
+}
+
+.map-symbol-preview {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+}
+
+.map-symbol-preview .map-symbol-svg {
+  width: 100%;
+  height: 100%;
+}
+
 .webgis-marker {
   display: grid;
   width: 30px;
@@ -165,6 +191,18 @@ input[type='number'] {
 }
 
 .webgis-marker--pembangkit {
+  background: var(--success);
+}
+
+.webgis-marker--kit {
+  background: var(--destructive);
+}
+
+.webgis-marker--pltd {
+  background: var(--foreground);
+}
+
+.webgis-marker--ebt {
   background: var(--success);
 }
 
