@@ -1,36 +1,50 @@
 'use client';
 
 import L from 'leaflet';
+import Image from 'next/image';
 
 export type MapSymbolName = 'gardu-induk' | 'kit' | 'pltd' | 'ebt';
 
-const symbolMarkup: Record<MapSymbolName, string> = {
-  'gardu-induk': '<svg class="map-symbol-svg" viewBox="0 0 40 40" focusable="false"><rect x="4" y="4" width="32" height="32" fill="var(--map-symbol-gi)" stroke="var(--map-symbol-tile-border)" stroke-width="2" /></svg>',
-  kit: '<svg class="map-symbol-svg" viewBox="0 0 40 40" focusable="false"><rect x="2" y="2" width="36" height="36" fill="var(--map-symbol-tile)" /><circle cx="20" cy="20" r="14" fill="var(--map-symbol-kit)" /><path d="M8 21c4-10 8-10 12 0s8 10 12 0" fill="none" stroke="var(--map-symbol-kit-mark)" stroke-width="3" stroke-linecap="round" /></svg>',
-  pltd: '<svg class="map-symbol-svg" viewBox="0 0 40 40" focusable="false"><rect x="2" y="2" width="36" height="36" fill="var(--map-symbol-tile)" /><circle cx="20" cy="20" r="14" fill="var(--map-symbol-pltd-ring)" /><circle cx="20" cy="20" r="11" fill="var(--map-symbol-pltd-fill)" /><path d="M8 21c4-10 8-10 12 0s8 10 12 0" fill="none" stroke="var(--map-symbol-pltd-mark)" stroke-width="3" stroke-linecap="round" /></svg>',
-  ebt: '<svg class="map-symbol-svg" viewBox="0 0 40 40" focusable="false"><rect x="2" y="2" width="36" height="36" fill="var(--map-symbol-tile)" /><circle cx="20" cy="20" r="14" fill="var(--map-symbol-ebt-fill)" stroke="var(--map-symbol-ebt-outline)" stroke-width="3" /><path d="M10 14c6-1 10 13 20 14" fill="none" stroke="var(--map-symbol-ebt-outline)" stroke-width="4" stroke-linecap="round" /></svg>',
+const mapSymbolAssets: Record<Exclude<MapSymbolName, 'gardu-induk'>, string> = {
+  kit: '/images/map-symbols/map-symbol-kit.png',
+  pltd: '/images/map-symbols/map-symbol-pltd.png',
+  ebt: '/images/map-symbols/map-symbol-ebt.png',
 };
 
-export function getMapSymbolMarkup(symbol: MapSymbolName) {
-  return symbolMarkup[symbol];
+function categoryClass(symbol: MapSymbolName) {
+  return `map-symbol-point map-symbol-point--${symbol}`;
 }
 
-export function createMapSymbolIcon(symbol: MapSymbolName) {
+export function getMapSymbolMarkup(symbol: MapSymbolName) {
+  if (symbol === 'gardu-induk') return `<span class="${categoryClass(symbol)}"></span>`;
+  return `<span class="${categoryClass(symbol)}"><img class="map-symbol-point__image" src="${mapSymbolAssets[symbol]}" alt="" draggable="false" /></span>`;
+}
+
+export function createMapSymbolIcon(symbol: MapSymbolName, size = 34) {
   return L.divIcon({
     className: 'map-symbol-leaflet',
-    html: getMapSymbolMarkup(symbol),
-    iconSize: [40, 40],
-    iconAnchor: [20, 20],
-    popupAnchor: [0, -18],
+    html: `<span class="map-symbol-leaflet__content" style="--map-symbol-size:${size}px">${getMapSymbolMarkup(symbol)}</span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -(size / 2)],
   });
 }
 
 export function MapSymbolPreview({ symbol }: { symbol: MapSymbolName }) {
   return (
-    <span
-      aria-hidden="true"
-      className="map-symbol-preview"
-      dangerouslySetInnerHTML={{ __html: getMapSymbolMarkup(symbol) }}
-    />
+    <span aria-hidden="true" className="map-symbol-preview">
+      <span className={categoryClass(symbol)}>
+        {symbol !== 'gardu-induk' ? (
+          <Image
+            className="map-symbol-point__image"
+            src={mapSymbolAssets[symbol]}
+            alt=""
+            width={20}
+            height={20}
+            draggable={false}
+          />
+        ) : null}
+      </span>
+    </span>
   );
 }

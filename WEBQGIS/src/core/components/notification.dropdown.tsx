@@ -11,13 +11,19 @@ export default function NotificationDropdown() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="p-0">
-          <Bell />
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-9 rounded-xl border-border bg-card shadow-none hover:bg-secondary"
+          aria-label="Notifikasi"
+          title="Notifikasi"
+        >
+          <Bell className="size-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
+      <DropdownMenuContent align="end" className="w-64 rounded-xl border-border p-2 shadow-lg">
         <DropdownMenuItem>
-          <span>Notification</span>
+          <span className="text-sm text-muted-foreground">Belum ada notifikasi baru.</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

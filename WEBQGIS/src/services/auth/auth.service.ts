@@ -1,5 +1,6 @@
 import { axiosClient } from '@/lib/http/axios-client';
 import type {
+  ChangePasswordInput,
   ForgotPasswordInput,
   LoginInput,
   RegisterInput,
@@ -9,18 +10,32 @@ import type { TResponse } from '@/pkg/react-query/mutation-wrapper.type';
 import type { AuthUser, AuthUserPayload } from '@/types/api';
 
 export const authService = {
+  async changePassword(payload: ChangePasswordInput): Promise<TResponse<{ changed: boolean }>> {
+    const { data } = await axiosClient.post<TResponse<{ changed: boolean }>>(
+      '/auth/change-password',
+      payload
+    );
+    return data;
+  },
+
   async login(payload: LoginInput): Promise<TResponse<AuthUserPayload>> {
     const { data } = await axiosClient.post<TResponse<AuthUserPayload>>('/auth/login', payload);
     return data;
   },
 
   async requestVerification(payload: ForgotPasswordInput): Promise<TResponse<{ sent: boolean }>> {
-    const { data } = await axiosClient.post<TResponse<{ sent: boolean }>>('/auth/resend-verification', payload);
+    const { data } = await axiosClient.post<TResponse<{ sent: boolean }>>(
+      '/auth/resend-verification',
+      payload
+    );
     return data;
   },
 
   async register(payload: RegisterInput): Promise<TResponse<{ sent: boolean }>> {
-    const { data } = await axiosClient.post<TResponse<{ sent: boolean }>>('/auth/register', payload);
+    const { data } = await axiosClient.post<TResponse<{ sent: boolean }>>(
+      '/auth/register',
+      payload
+    );
     return data;
   },
 

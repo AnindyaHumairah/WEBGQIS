@@ -75,8 +75,8 @@ export function ForgotPasswordForm() {
         <ActionButton
           type="submit"
           isPending={forgotMutation.isPending}
-          iconLeft={<Send className="size-4" />}
-          className="mt-1 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90"
+          iconLeft={<Send className="size-5" />}
+          className="gradient-primary mt-2 h-14 w-full rounded-2xl text-base font-bold text-primary-foreground shadow-md shadow-primary/20 hover:opacity-95 sm:text-lg"
         >
           {forgotMutation.isPending ? 'Mengirim Tautan...' : 'Kirim Tautan Reset'}
         </ActionButton>

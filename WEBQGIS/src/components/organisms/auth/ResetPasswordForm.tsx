@@ -96,8 +96,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           type="submit"
           isPending={resetMutation.isPending}
           disabled={!hasToken}
-          iconLeft={<KeyRound className="size-4" />}
-          className="mt-1 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90"
+          iconLeft={<KeyRound className="size-5" />}
+          className="gradient-primary mt-2 h-14 w-full rounded-2xl text-base font-bold text-primary-foreground shadow-md shadow-primary/20 hover:opacity-95 sm:text-lg"
         >
           {resetMutation.isPending ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}
         </ActionButton>

@@ -1,4 +1,8 @@
-import type { RoleName } from '@/generated/prisma/client';
+import {
+  type RoleName,
+  StatusAkun,
+  type StatusAkun as StatusAkunType,
+} from '@/generated/prisma/client';
 import { apiError } from '@/lib/api-response';
 import { getSessionPayloadFromCookie } from '@/lib/auth/jwt';
 import { prisma } from '@/lib/prisma';
@@ -8,8 +12,10 @@ export interface AuthenticatedUser {
   id: number;
   nama: string;
   email: string;
+  identitasLogin: string | null;
   role: RoleName;
   aktif: boolean;
+  statusAkun: StatusAkunType;
   wajibGantiSandi: boolean;
 }
 
@@ -26,7 +32,10 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
       id: true,
       nama: true,
       email: true,
+      identitasLogin: true,
       aktif: true,
+      statusAkun: true,
+      dihapusPada: true,
       emailTerverifikasiPada: true,
       wajibGantiSandi: true,
       peran: {
@@ -35,7 +44,13 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
     },
   });
 
-  if (!user || !user.aktif || !user.emailTerverifikasiPada) {
+  if (
+    !user ||
+    user.dihapusPada ||
+    !user.aktif ||
+    user.statusAkun !== StatusAkun.AKTIF ||
+    !user.emailTerverifikasiPada
+  ) {
     return null;
   }
 
@@ -43,8 +58,10 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
     id: user.id,
     nama: user.nama,
     email: user.email,
+    identitasLogin: user.identitasLogin,
     role: user.peran.nama,
     aktif: user.aktif,
+    statusAkun: user.statusAkun,
     wajibGantiSandi: user.wajibGantiSandi,
   };
 }
@@ -82,7 +99,7 @@ export async function requireRole(allowedRoles: RoleName[]) {
     };
   }
 
-  if (auth.user.role === 'PETUGAS' && await isMaintenanceModeEnabled()) {
+  if (auth.user.role === 'PETUGAS' && (await isMaintenanceModeEnabled())) {
     return {
       user: null,
       response: apiError({

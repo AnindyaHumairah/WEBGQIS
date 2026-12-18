@@ -14,15 +14,11 @@ export async function GET() {
       select: {
         id: true,
         nama: true,
-        kodeAset: true,
-        jenis: { select: { id: true, nama: true } },
         latitude: true,
         longitude: true,
         operator: true,
         kelompokSimbol: true,
         kapasitasTerpasang: true,
-        kabupatenKota: { select: { nama: true } },
-        status: { select: { id: true, nama: true } },
       },
     });
 

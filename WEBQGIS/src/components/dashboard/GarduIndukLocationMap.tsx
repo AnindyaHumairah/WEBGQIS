@@ -30,7 +30,8 @@ function LocationEvents({
   });
 
   useEffect(() => {
-    if (point && focusSequence > 0) map.flyTo(point, Math.max(map.getZoom(), 12), { duration: 0.45 });
+    if (point && focusSequence > 0)
+      map.flyTo(point, Math.max(map.getZoom(), 12), { duration: 0.45 });
   }, [focusSequence, map, point]);
 
   useEffect(() => {
@@ -45,30 +46,49 @@ export default function GarduIndukLocationMap({
   onChange,
   focusSequence,
   markerType = 'gardu-induk',
+  scrollWheelZoom = true,
 }: {
   point: [number, number] | null;
   onChange: (point: [number, number]) => void;
   focusSequence: number;
   markerType?: 'gardu-induk' | 'kit' | 'pltd' | 'ebt' | 'pembangkit';
+  scrollWheelZoom?: boolean;
 }) {
   const { settings } = usePublicSystemSettings();
   const defaultCenter: [number, number] = [settings.mapCenterLat, settings.mapCenterLng];
-  const icon = useMemo(() => markerType !== 'pembangkit'
-    ? createMapSymbolIcon(markerType)
-    : L.divIcon({
-      className: 'webgis-marker-wrapper',
-      html: '<span class="webgis-marker webgis-marker--pembangkit"></span>',
-      iconSize: [30, 38],
-      iconAnchor: [15, 37],
-    }), [markerType]);
+  const icon = useMemo(
+    () =>
+      markerType !== 'pembangkit'
+        ? createMapSymbolIcon(markerType)
+        : L.divIcon({
+            className: 'webgis-marker-wrapper',
+            html: '<span class="webgis-marker webgis-marker--pembangkit"></span>',
+            iconSize: [30, 38],
+            iconAnchor: [15, 37],
+          }),
+    [markerType]
+  );
 
   return (
-    <MapContainer center={point ?? defaultCenter} zoom={point ? 12 : settings.mapDefaultZoom} minZoom={6} maxZoom={18} className="h-full min-h-56 w-full">
+    <MapContainer
+      center={point ?? defaultCenter}
+      zoom={point ? 12 : settings.mapDefaultZoom}
+      minZoom={6}
+      maxZoom={18}
+      scrollWheelZoom={scrollWheelZoom}
+      className="h-full min-h-56 w-full"
+    >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <LocationEvents point={point} onChange={onChange} focusSequence={focusSequence} defaultCenter={defaultCenter} defaultZoom={settings.mapDefaultZoom} />
+      <LocationEvents
+        point={point}
+        onChange={onChange}
+        focusSequence={focusSequence}
+        defaultCenter={defaultCenter}
+        defaultZoom={settings.mapDefaultZoom}
+      />
       {point ? (
         <Marker
           position={point}

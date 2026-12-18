@@ -5,7 +5,11 @@ import { themeConfig } from '@/configs/theme.config';
 
 const resend = new Resend(env.RESEND_API_KEY);
 
-export async function sendPasswordResetEmail(params: { to: string; fullName: string; resetUrl: string }) {
+export async function sendPasswordResetEmail(params: {
+  to: string;
+  fullName: string;
+  resetUrl: string;
+}) {
   const { to, fullName, resetUrl } = params;
   const theme = themeConfig.light;
   const { data, error } = await resend.emails.send({
@@ -27,7 +31,11 @@ export async function sendPasswordResetEmail(params: { to: string; fullName: str
   return data;
 }
 
-export async function sendVerificationEmail(params: { to: string; fullName: string; verificationUrl: string }) {
+export async function sendVerificationEmail(params: {
+  to: string;
+  fullName: string;
+  verificationUrl: string;
+}) {
   const { to, fullName, verificationUrl } = params;
   const theme = themeConfig.light;
   const { data, error } = await resend.emails.send({
@@ -38,10 +46,10 @@ export async function sendVerificationEmail(params: { to: string; fullName: stri
       <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:${theme.foreground};background:${theme.card.background};border:1px solid ${theme.border};border-radius:12px">
         <h2 style="color:${theme.primary.background}">ACEH POWER MAP</h2>
         <p>Halo <strong>${escapeHtml(fullName)}</strong>,</p>
-        <p>Verifikasi alamat email Anda untuk mengaktifkan akun. Tautan berlaku 24 jam dan hanya dapat digunakan satu kali.</p>
+        <p>Verifikasi alamat email untuk melanjutkan pendaftaran. Setelah verifikasi, akun baru menunggu persetujuan Administrator sebelum dapat masuk. Tautan berlaku 24 jam dan hanya dapat digunakan satu kali.</p>
         <p style="text-align:center;margin:28px 0"><a href="${escapeHtml(verificationUrl)}" style="background:${theme.primary.background};color:${theme.primary.foreground};text-decoration:none;padding:12px 24px;border-radius:8px">Verifikasi email</a></p>
         <p style="font-size:12px;color:${theme.muted.foreground};word-break:break-all">Jika tombol tidak berfungsi, buka: ${escapeHtml(verificationUrl)}</p>
-        <p style="font-size:12px;color:${theme.muted.foreground}">Setelah verifikasi, masuk menggunakan email dan kata sandi Anda.</p>
+        <p style="font-size:12px;color:${theme.muted.foreground}">Setelah akun disetujui Administrator dan email terverifikasi, masuk menggunakan email dan kata sandi Anda.</p>
       </div>
     `,
   });

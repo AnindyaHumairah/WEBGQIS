@@ -1,7 +1,6 @@
 'use client';
 
 import { Calendar, Home, Inbox, Search, Settings } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -17,6 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/atoms';
+import { BrandMark } from '@/components/brand/BrandMark';
 import { cn } from '@/utils/classname';
 import { kebabCaseToWords } from '@/utils/string.format';
 
@@ -58,11 +58,15 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r">
       <SidebarHeader className="border-b p-4 h-20 flex justify-center">
         {isCollapsed ? (
-          // <LayoutDashboard className="size-4" />
-          <Image src="/images/logo.png" alt="Logo" width={40} height={40} />
+          <span className="grid size-10 place-items-center rounded-lg bg-card">
+            <BrandMark type="power-map" size={34} />
+          </span>
         ) : (
-          <div className="flex gap-2 items-center">
-            <Image src="/images/logo.png" alt="Logo" width={40} height={40} />
+          <div className="flex items-center gap-2">
+            <BrandMark type="pln" size={36} />
+            <span className="grid size-9 place-items-center rounded-lg bg-card">
+              <BrandMark type="power-map" size={30} />
+            </span>
             <span className="text-xl font-semibold">{kebabCaseToWords(pathname)}</span>
           </div>
         )}

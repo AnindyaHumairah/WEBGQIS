@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -7,11 +10,9 @@ import {
   NavigationMenuList,
   navigationMenuTriggerStyle,
 } from '@/components/atoms/navigation-menu';
+import { BrandMark } from '@/components/brand/BrandMark';
 import { navigationMenuConfig } from '@/configs/app.config';
 import { cn } from '@/utils/classname';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
 // import UserDropdown from './user.dropdown';
 import LanguageDropdown from './language.dropdown';
 import NotificationDropdown from './notification.dropdown';
@@ -43,8 +44,15 @@ export default function AppHeader() {
       <div className="flex items-center justify-between max-w-7xl mx-auto">
         <div className="flex items-center gap-4">
           {/* Company Logo */}
-          <Link href="/">
-            <Image src="/images/logo.png" alt="Logo" width={40} height={40} />
+          <Link href="/" className="flex items-center gap-2" aria-label="Aceh Power Map, beranda">
+            <BrandMark type="pln" size={40} />
+            <span className="h-9 w-px bg-border" aria-hidden="true" />
+            <BrandMark type="power-map" size={36} />
+            <span className="hidden text-sm font-extrabold leading-tight text-foreground sm:block">
+              ACEH
+              <br />
+              POWER MAP
+            </span>
           </Link>
 
           <NavigationMenu>

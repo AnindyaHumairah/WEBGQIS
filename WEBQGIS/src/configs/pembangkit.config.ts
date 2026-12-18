@@ -32,8 +32,8 @@ export type PembangkitMarkerClass = 'kit' | 'pltd' | 'ebt' | 'pembangkit';
 
 export function getPembangkitSymbolClass(value: string | null | undefined): PembangkitMarkerClass {
   switch (value) {
-    case 'KIT_INTERKONEKSI_TRANSMISI': return 'kit';
-    case 'PLTD': return 'pltd';
+    case 'KIT_INTERKONEKSI_TRANSMISI': return 'pltd';
+    case 'PLTD': return 'kit';
     case 'EBT': return 'ebt';
     default: return 'pembangkit';
   }

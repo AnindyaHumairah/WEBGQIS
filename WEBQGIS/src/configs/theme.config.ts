@@ -13,16 +13,7 @@ interface SidebarConfig {
 }
 
 interface MapSymbolConfig {
-  tile: string;
-  tileBorder: string;
-  garduInduk: string;
-  kit: string;
-  kitMark: string;
-  pltdRing: string;
-  pltdFill: string;
-  pltdMark: string;
-  ebtFill: string;
-  ebtOutline: string;
+  kitBackground: string;
 }
 
 interface ThemeConfig {
@@ -111,25 +102,14 @@ export const themeConfig: ThemeConfig = {
       foreground: '#075985',
     },
     sidebar: {
-      background: '#0B3A66',
-      foreground: '#F5FAFF',
-      primary: { background: '#2787CF', foreground: '#FFFFFF' },
-      accent: { background: '#174F7D', foreground: '#FFFFFF' },
-      border: 'rgba(245, 250, 255, 0.16)',
-      ring: '#9BD5FF',
+      background: '#F5FAFD',
+      foreground: '#082A65',
+      primary: { background: '#009FE3', foreground: '#FFFFFF' },
+      accent: { background: '#E3F4FC', foreground: '#082A65' },
+      border: 'rgba(0, 94, 184, 0.15)',
+      ring: '#72C9EF',
     },
-    mapSymbols: {
-      tile: '#D6E0EA',
-      tileBorder: '#FFFFFF',
-      garduInduk: '#F00000',
-      kit: '#050505',
-      kitMark: '#FFFFFF',
-      pltdRing: '#0759D6',
-      pltdFill: '#F00000',
-      pltdMark: '#FFFFFF',
-      ebtFill: '#39B54A',
-      ebtOutline: '#101810',
-    },
+    mapSymbols: { kitBackground: '#000000' },
     border: 'rgba(16, 42, 67, 0.14)',
     input: 'rgba(16, 42, 67, 0.20)',
     ring: 'rgba(0, 94, 184, 0.42)',
@@ -185,18 +165,7 @@ export const themeConfig: ThemeConfig = {
       border: 'rgba(202, 224, 242, 0.14)',
       ring: '#8CC8F7',
     },
-    mapSymbols: {
-      tile: '#CBD5E1',
-      tileBorder: '#FFFFFF',
-      garduInduk: '#F00000',
-      kit: '#050505',
-      kitMark: '#FFFFFF',
-      pltdRing: '#0759D6',
-      pltdFill: '#F00000',
-      pltdMark: '#FFFFFF',
-      ebtFill: '#39B54A',
-      ebtOutline: '#101810',
-    },
+    mapSymbols: { kitBackground: '#000000' },
     border: 'rgba(202, 224, 242, 0.16)',
     input: 'rgba(202, 224, 242, 0.22)',
     ring: 'rgba(88, 166, 231, 0.52)',
@@ -240,16 +209,7 @@ export function getThemeCssVariables(theme: ThemeValues): Record<`--${string}`, 
     '--sidebar-accent-foreground': theme.sidebar.accent.foreground,
     '--sidebar-border': theme.sidebar.border,
     '--sidebar-ring': theme.sidebar.ring,
-    '--map-symbol-tile': theme.mapSymbols.tile,
-    '--map-symbol-tile-border': theme.mapSymbols.tileBorder,
-    '--map-symbol-gi': theme.mapSymbols.garduInduk,
-    '--map-symbol-kit': theme.mapSymbols.kit,
-    '--map-symbol-kit-mark': theme.mapSymbols.kitMark,
-    '--map-symbol-pltd-ring': theme.mapSymbols.pltdRing,
-    '--map-symbol-pltd-fill': theme.mapSymbols.pltdFill,
-    '--map-symbol-pltd-mark': theme.mapSymbols.pltdMark,
-    '--map-symbol-ebt-fill': theme.mapSymbols.ebtFill,
-    '--map-symbol-ebt-outline': theme.mapSymbols.ebtOutline,
+    '--map-symbol-kit-background': theme.mapSymbols.kitBackground,
     '--chart-1': theme.primary.background,
     '--chart-2': theme.info.background,
     '--chart-3': theme.success.background,

@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { queryKey } from '@/configs/query-key';
 import { useAppDispatch } from '@/hooks/dispatch/dispatch';
 import type {
+  ChangePasswordInput,
   ForgotPasswordInput,
   LoginInput,
   RegisterInput,
@@ -27,6 +28,14 @@ export function useCurrentUserQuery(enabled = true) {
   });
 }
 
+export function useChangePasswordMutation() {
+  return useMutationWrapper<ChangePasswordInput, { changed: boolean }>({
+    mutationFn: (payload) => authService.changePassword(payload),
+    onSuccess: (res) => toast.success(res.message || 'Kata sandi berhasil diperbarui.'),
+    onError: (err) => toast.error(err.message || 'Gagal memperbarui kata sandi.'),
+  });
+}
+
 export function useLoginMutation() {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -39,9 +48,7 @@ export function useLoginMutation() {
       dispatch(setCurrentUser(user));
       queryClient.setQueryData(queryKey.auth.me(), user);
       toast.success(res.message || 'Berhasil masuk.');
-      const destination = user?.role === 'ADMIN'
-        ? '/dashboard/admin'
-        : '/dashboard/petugas';
+      const destination = user?.role === 'ADMIN' ? '/dashboard/admin' : '/dashboard/petugas';
       router.replace(destination);
     },
     onError: (err) => {
@@ -53,7 +60,8 @@ export function useLoginMutation() {
 export function useResendVerificationMutation() {
   return useMutationWrapper<ForgotPasswordInput, { sent: boolean }>({
     mutationFn: (payload) => authService.requestVerification(payload),
-    onSuccess: (res) => toast.success(res.message || 'Jika akun perlu diverifikasi, email verifikasi telah dikirim.'),
+    onSuccess: (res) =>
+      toast.success(res.message || 'Jika akun perlu diverifikasi, email verifikasi telah dikirim.'),
     onError: (err) => toast.error(err.message || 'Gagal mengirim email verifikasi.'),
   });
 }

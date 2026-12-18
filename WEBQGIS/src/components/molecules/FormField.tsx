@@ -56,11 +56,13 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(
     return (
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor={id}>{label}</Label>
+          <Label htmlFor={id} className="text-sm font-semibold text-foreground">
+            {label}
+          </Label>
           {rightLabelLink && (
             <Link
               href={rightLabelLink.href}
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-sm font-semibold text-primary hover:underline"
             >
               {rightLabelLink.text}
             </Link>
@@ -75,15 +77,21 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(
           iconRight={passwordToggle}
           aria-invalid={Boolean(error)}
           className={cn(
-            'h-10 border-input bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20',
-            error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+            'h-10 rounded-xl border-input bg-background px-3 text-sm shadow-none text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20',
+            Boolean(iconLeft) && 'pl-12',
+            isPassword && 'pr-12',
+            error &&
+              'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
             className
           )}
           {...props}
         />
 
         {error ? (
-          <p className="text-destructive dark:text-destructive-foreground text-xs font-medium" role="alert">
+          <p
+            className="text-destructive dark:text-destructive-foreground text-xs font-medium"
+            role="alert"
+          >
             {error}
           </p>
         ) : (

@@ -1,14 +1,25 @@
 import type { TransmissionType } from '@/configs/transmisi.config';
 
-export interface TransmisiPoint { lat: number; lng: number }
-export interface TransmisiGeometry { type: 'LineString'; coordinates: [number, number][] }
+export type TransmissionRouteSource = 'STRAIGHT' | 'GEOGRAPHIC' | 'OSRM';
+
+export interface TransmisiPoint {
+  lat: number;
+  lng: number;
+}
+
+export interface TransmisiGeometry {
+  type: 'LineString';
+  coordinates: [number, number][];
+  waypoints?: TransmisiPoint[];
+  estimated?: boolean;
+  routeSource?: TransmissionRouteSource;
+}
 
 export interface TransmisiOption {
   id: number;
   nama: string;
   latitude: number;
   longitude: number;
-  kelompokSimbol: string | null;
   kabupatenKota: { nama: string };
 }
 
@@ -16,14 +27,14 @@ export interface TransmisiRecord {
   id: number;
   namaAtauIdentitas: string;
   kodeAset: string | null;
+  giAsalId: number | null;
+  giTujuanId: number | null;
   jenisJalur: TransmissionType | null;
-  pembangkitAsalId: number | null;
-  pembangkitTujuanId: number | null;
   panjangJalur: number | null;
   geometri: TransmisiGeometry;
   tegangan: { id: number; nama: string } | null;
-  pembangkitAsal: { id: number; nama: string } | null;
-  pembangkitTujuan: { id: number; nama: string } | null;
+  giAsal: { id: number; nama: string } | null;
+  giTujuan: { id: number; nama: string } | null;
   sumber: { id: number; namaSumber: string; tanggalData: string };
   diperbaruiPada: string;
   diperbaruiOleh: { id: number; nama: string } | null;
@@ -37,6 +48,6 @@ export interface TransmisiMapItem {
   tegangan: string;
   panjangJalur: number | null;
   geometri: TransmisiGeometry;
-  pembangkitAsal: { id: number; nama: string };
-  pembangkitTujuan: { id: number; nama: string };
+  giAsal: { id: number; nama: string };
+  giTujuan: { id: number; nama: string };
 }

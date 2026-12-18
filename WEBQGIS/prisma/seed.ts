@@ -19,30 +19,29 @@ if (!connectionString) {
 const adapter = new PrismaNeon({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
-const ACEH_KABUPATEN_KOTA = [
-  'Kabupaten Aceh Barat',
-  'Kabupaten Aceh Barat Daya',
-  'Kabupaten Aceh Besar',
-  'Kabupaten Aceh Jaya',
-  'Kabupaten Aceh Selatan',
-  'Kabupaten Aceh Singkil',
-  'Kabupaten Aceh Tamiang',
-  'Kabupaten Aceh Tengah',
-  'Kabupaten Aceh Tenggara',
-  'Kabupaten Aceh Timur',
-  'Kabupaten Aceh Utara',
-  'Kabupaten Bener Meriah',
-  'Kabupaten Bireuen',
-  'Kabupaten Gayo Lues',
-  'Kabupaten Nagan Raya',
-  'Kabupaten Pidie',
-  'Kabupaten Pidie Jaya',
-  'Kabupaten Simeulue',
-  'Kota Banda Aceh',
-  'Kota Langsa',
-  'Kota Lhokseumawe',
-  'Kota Sabang',
-  'Kota Subulussalam',
+const KABUPATEN_KOTA = [
+  ...[
+    'Kabupaten Aceh Barat', 'Kabupaten Aceh Barat Daya', 'Kabupaten Aceh Besar',
+    'Kabupaten Aceh Jaya', 'Kabupaten Aceh Selatan', 'Kabupaten Aceh Singkil',
+    'Kabupaten Aceh Tamiang', 'Kabupaten Aceh Tengah', 'Kabupaten Aceh Tenggara',
+    'Kabupaten Aceh Timur', 'Kabupaten Aceh Utara', 'Kabupaten Bener Meriah',
+    'Kabupaten Bireuen', 'Kabupaten Gayo Lues', 'Kabupaten Nagan Raya',
+    'Kabupaten Pidie', 'Kabupaten Pidie Jaya', 'Kabupaten Simeulue',
+    'Kota Banda Aceh', 'Kota Langsa', 'Kota Lhokseumawe', 'Kota Sabang',
+    'Kota Subulussalam',
+  ].map((nama) => ({ nama, provinsi: 'Aceh' })),
+  ...[
+    'Kabupaten Asahan', 'Kabupaten Batu Bara', 'Kabupaten Dairi', 'Kabupaten Deli Serdang',
+    'Kabupaten Humbang Hasundutan', 'Kabupaten Karo', 'Kabupaten Labuhanbatu',
+    'Kabupaten Labuhanbatu Selatan', 'Kabupaten Labuhanbatu Utara', 'Kabupaten Langkat',
+    'Kabupaten Mandailing Natal', 'Kabupaten Nias', 'Kabupaten Nias Barat',
+    'Kabupaten Nias Selatan', 'Kabupaten Nias Utara', 'Kabupaten Padang Lawas',
+    'Kabupaten Padang Lawas Utara', 'Kabupaten Pakpak Bharat', 'Kabupaten Samosir',
+    'Kabupaten Serdang Bedagai', 'Kabupaten Simalungun', 'Kabupaten Tapanuli Selatan',
+    'Kabupaten Tapanuli Tengah', 'Kabupaten Tapanuli Utara', 'Kabupaten Toba',
+    'Kota Binjai', 'Kota Gunungsitoli', 'Kota Medan', 'Kota Padangsidimpuan',
+    'Kota Pematangsiantar', 'Kota Sibolga', 'Kota Tanjungbalai', 'Kota Tebing Tinggi',
+  ].map((nama) => ({ nama, provinsi: 'Sumatera Utara' })),
 ];
 
 const JENIS_PEMBANGKIT = ['PLTU', 'PLTG', 'PLTGU', 'PLTMG', 'PLTD', 'PLTA', 'PLTM', 'PLTMH', 'PLTS', 'Lainnya'];
@@ -60,12 +59,12 @@ async function main() {
     });
   }
 
-  // 2. Seed 23 Kabupaten/Kota di Aceh
-  for (const nama of ACEH_KABUPATEN_KOTA) {
+  // 2. Seed 56 Kabupaten/Kota di Aceh dan Sumatera Utara
+  for (const { nama, provinsi } of KABUPATEN_KOTA) {
     await prisma.kabupatenKota.upsert({
       where: { nama },
-      update: {},
-      create: { nama },
+      update: { provinsi },
+      create: { nama, provinsi },
     });
   }
 

@@ -24,12 +24,16 @@ export async function GET(request: NextRequest) {
     const search = params.get('search')?.trim();
     const where = {
       peran: { nama: RoleName.PETUGAS },
-      ...(search ? {
-        OR: [
-          { nama: { contains: search, mode: 'insensitive' as const } },
-          { email: { contains: search, mode: 'insensitive' as const } },
-        ],
-      } : {}),
+      dihapusPada: null,
+      ...(search
+        ? {
+            OR: [
+              { nama: { contains: search, mode: 'insensitive' as const } },
+              { email: { contains: search, mode: 'insensitive' as const } },
+              { identitasLogin: { contains: search, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
     };
 
     const [items, total] = await Promise.all([
@@ -41,27 +45,38 @@ export async function GET(request: NextRequest) {
         select: {
           id: true,
           nama: true,
+          identitasLogin: true,
           email: true,
           aktif: true,
+          statusAkun: true,
           emailTerverifikasiPada: true,
           dibuatPada: true,
           loginTerakhirPada: true,
+          peran: { select: { nama: true } },
         },
       }),
       prisma.pengguna.count({ where }),
     ]);
 
-    return apiSuccess({
-      items: items.map((item) => ({
-        ...item,
-        emailTerverifikasiPada: item.emailTerverifikasiPada?.toISOString() ?? null,
-        dibuatPada: item.dibuatPada.toISOString(),
-        loginTerakhirPada: item.loginTerakhirPada?.toISOString() ?? null,
-      })),
-      pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
-    }, 'Daftar petugas berhasil dimuat.');
+    return apiSuccess(
+      {
+        items: items.map((item) => ({
+          ...item,
+          emailTerverifikasiPada: item.emailTerverifikasiPada?.toISOString() ?? null,
+          dibuatPada: item.dibuatPada.toISOString(),
+          loginTerakhirPada: item.loginTerakhirPada?.toISOString() ?? null,
+          role: item.peran.nama,
+        })),
+        pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+      },
+      'Daftar petugas berhasil dimuat.'
+    );
   } catch (error) {
     console.error('[GET /api/pengguna] Error:', error);
-    return apiError({ kode: 'KESALAHAN_SERVER', pesan: 'Daftar petugas gagal dimuat.', status: 500 });
+    return apiError({
+      kode: 'KESALAHAN_SERVER',
+      pesan: 'Daftar petugas gagal dimuat.',
+      status: 500,
+    });
   }
 }

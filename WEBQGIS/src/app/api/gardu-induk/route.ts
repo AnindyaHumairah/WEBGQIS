@@ -20,10 +20,10 @@ function serializeAsset(asset: Prisma.GarduIndukGetPayload<{ include: typeof ass
     latitude: Number(asset.latitude),
     longitude: Number(asset.longitude),
     kapasitas: asset.kapasitas === null ? null : Number(asset.kapasitas),
-    sumber: {
-      ...asset.sumber,
-      tanggalData: asset.sumber.tanggalData.toISOString().slice(0, 10),
-    },
+    bebanMw: asset.bebanMw === null ? null : Number(asset.bebanMw),
+    sumber: asset.sumber
+      ? { ...asset.sumber, tanggalData: asset.sumber.tanggalData.toISOString().slice(0, 10) }
+      : null,
   };
 }
 
@@ -140,31 +140,37 @@ export async function POST(request: NextRequest) {
         if (duplicate) return { kind: 'duplicate' as const };
       }
 
-      const tanggalData = new Date(`${input.sumberData.tanggalData}T00:00:00.000Z`);
-      let source = await tx.sumberData.findFirst({
-        where: { namaSumber: input.sumberData.namaSumber, tanggalData },
-        select: { id: true },
-      });
-      if (!source) {
-        source = await tx.sumberData.create({
-          data: { namaSumber: input.sumberData.namaSumber, tanggalData },
+      let sourceId: number | null = null;
+      if (input.sumberData) {
+        const tanggalData = new Date(`${input.sumberData.tanggalData}T00:00:00.000Z`);
+        let source = await tx.sumberData.findFirst({
+          where: { namaSumber: input.sumberData.namaSumber, tanggalData },
           select: { id: true },
         });
+        if (!source) {
+          source = await tx.sumberData.create({
+            data: { namaSumber: input.sumberData.namaSumber, tanggalData },
+            select: { id: true },
+          });
+        }
+        sourceId = source.id;
       }
 
       const asset = await tx.garduInduk.create({
         data: {
           nama: input.nama,
-          kodeAset: input.kodeAset,
+          kodeAset: input.kodeAset ?? null,
+          up3: input.up3 ?? null,
           kabupatenKotaId: input.kabupatenKotaId,
-          keteranganLokasi: input.keteranganLokasi,
+          keteranganLokasi: input.keteranganLokasi ?? null,
           latitude: input.latitude,
           longitude: input.longitude,
-          teganganId: input.teganganId,
-          kapasitas: input.kapasitas,
-          jumlahTransformator: input.jumlahTransformator,
+          teganganId: input.teganganId ?? null,
+          kapasitas: input.kapasitas ?? null,
+          bebanMw: input.bebanMw ?? null,
+          jumlahTransformator: input.jumlahTransformator ?? null,
           statusId: input.statusId,
-          sumberId: source.id,
+          sumberId: sourceId,
           diperbaruiOlehId: auth.user.id,
         },
         include: assetInclude,
@@ -179,19 +185,23 @@ export async function POST(request: NextRequest) {
           nilaiBaru: {
             nama: asset.nama,
             kodeAset: asset.kodeAset,
+            up3: asset.up3,
             latitude: Number(asset.latitude),
             longitude: Number(asset.longitude),
             kabupatenKotaId: asset.kabupatenKotaId,
             keteranganLokasi: asset.keteranganLokasi,
             teganganId: asset.teganganId,
             kapasitas: asset.kapasitas === null ? null : Number(asset.kapasitas),
+            bebanMw: asset.bebanMw === null ? null : Number(asset.bebanMw),
             jumlahTransformator: asset.jumlahTransformator,
             statusId: asset.statusId,
             sumberId: asset.sumberId,
-            sumberData: {
-              namaSumber: asset.sumber.namaSumber,
-              tanggalData: asset.sumber.tanggalData.toISOString().slice(0, 10),
-            },
+            sumberData: asset.sumber
+              ? {
+                  namaSumber: asset.sumber.namaSumber,
+                  tanggalData: asset.sumber.tanggalData.toISOString().slice(0, 10),
+                }
+              : null,
           },
         },
       });

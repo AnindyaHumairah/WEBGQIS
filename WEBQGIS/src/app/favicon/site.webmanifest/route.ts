@@ -24,19 +24,13 @@ export async function GET() {
       background_color: theme.background,
       icons: [
         {
-          src: '/favicon/web-app-manifest-192x192.png',
-          sizes: '192x192',
+          src: '/images/aceh-power-map-logo.png',
+          sizes: '1254x1254',
           type: 'image/png',
-          purpose: 'maskable',
-        },
-        {
-          src: '/favicon/web-app-manifest-512x512.png',
-          sizes: '512x512',
-          type: 'image/png',
-          purpose: 'maskable',
+          purpose: 'any',
         },
       ],
     },
-    { headers: { 'Cache-Control': 'no-store' } },
+    { headers: { 'Cache-Control': 'no-store' } }
   );
 }

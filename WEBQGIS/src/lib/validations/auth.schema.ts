@@ -54,7 +54,10 @@ export const resetPasswordSchema = z
       .string()
       .trim()
       .min(1, 'Token reset kata sandi wajib ada')
-      .refine((value) => !value.startsWith('ml_') && !value.startsWith('ev_'), 'Token reset kata sandi tidak valid'),
+      .refine(
+        (value) => !value.startsWith('ml_') && !value.startsWith('ev_'),
+        'Token reset kata sandi tidak valid'
+      ),
     password: passwordRule,
     confirmPassword: z.string().min(1, 'Konfirmasi kata sandi wajib diisi'),
   })
@@ -63,7 +66,32 @@ export const resetPasswordSchema = z
     path: ['confirmPassword'],
   });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, 'Kata sandi saat ini wajib diisi')
+      .max(100, 'Kata sandi terlalu panjang'),
+    password: passwordRule,
+    confirmPassword: z.string().min(1, 'Konfirmasi kata sandi wajib diisi'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Konfirmasi kata sandi tidak cocok',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.password !== data.currentPassword, {
+    message: 'Kata sandi baru harus berbeda dari kata sandi saat ini',
+    path: ['password'],
+  });
+
+export const updateProfileSchema = z.object({
+  nama: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter').max(150),
+  email: z.string().trim().email('Format email tidak valid').max(150).toLowerCase(),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

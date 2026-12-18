@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
-import type { RoleName } from '@/generated/prisma/client';
 
 import { APP_REFRESH_TOKEN_COOKIE_EXPIRES_IN } from '@/configs/cookies.config';
+import { type RoleName,StatusAkun } from '@/generated/prisma/client';
+import { setSessionCookies, signAuthToken } from '@/lib/auth/jwt';
 import { hashResetToken } from '@/lib/auth/token';
 import { prisma } from '@/lib/prisma';
-import { setSessionCookies, signAuthToken } from '@/lib/auth/jwt';
 
 type SessionUser = { id: number; email: string; role: RoleName };
 
@@ -36,6 +36,8 @@ export async function rotateSession(refreshToken: string) {
           id: true,
           email: true,
           aktif: true,
+          statusAkun: true,
+          dihapusPada: true,
           emailTerverifikasiPada: true,
           peran: { select: { nama: true } },
         },
@@ -48,6 +50,8 @@ export async function rotateSession(refreshToken: string) {
     existing.revokedAt ||
     existing.expiresAt <= now ||
     !existing.pengguna.aktif ||
+    existing.pengguna.statusAkun !== StatusAkun.AKTIF ||
+    existing.pengguna.dihapusPada ||
     !existing.pengguna.emailTerverifikasiPada
   ) {
     return null;
@@ -75,6 +79,10 @@ export async function rotateSession(refreshToken: string) {
   if (!rotated) return null;
 
   const user = existing.pengguna;
-  const accessToken = await signAuthToken({ userId: user.id, email: user.email, role: user.peran.nama });
+  const accessToken = await signAuthToken({
+    userId: user.id,
+    email: user.email,
+    role: user.peran.nama,
+  });
   return { accessToken, refreshToken: nextRefreshToken, role: user.peran.nama };
 }

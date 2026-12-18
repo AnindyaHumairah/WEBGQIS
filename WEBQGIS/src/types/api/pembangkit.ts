@@ -12,8 +12,8 @@ export interface PembangkitRecord {
   id: number;
   nama: string;
   kodeAset: string | null;
-  jenisId: number;
-  kabupatenKotaId: number;
+  jenisId: number | null;
+  kabupatenKotaId: number | null;
   keteranganLokasi: string | null;
   latitude: number;
   longitude: number;
@@ -27,31 +27,27 @@ export interface PembangkitRecord {
   targetCod: number | null;
   progressPembangunan: number | null;
   statusRencana: PembangkitPlanningStatus | null;
-  statusId: number;
-  sumberId: number;
+  statusId: number | null;
+  sumberId: number | null;
   dibuatPada: string;
   diperbaruiPada: string;
   dihapusPada: string | null;
-  jenis: PembangkitOption;
-  kabupatenKota: PembangkitOption;
+  jenis: PembangkitOption | null;
+  kabupatenKota: PembangkitOption | null;
   tegangan: PembangkitOption | null;
-  status: PembangkitOption;
-  sumber: { id: number; namaSumber: string; tanggalData: string };
+  status: PembangkitOption | null;
+  sumber: { id: number; namaSumber: string; tanggalData: string } | null;
   diperbaruiOleh: { id: number; nama: string } | null;
 }
 
 export interface PembangkitMapItem {
   id: number;
   nama: string;
-  kodeAset: string | null;
-  jenis: PembangkitOption;
   latitude: number;
   longitude: number;
   operator: string | null;
   kelompokSimbol: PembangkitSymbolGroup | null;
   kapasitasTerpasang: number | null;
-  kabupatenKota: { nama: string };
-  status: PembangkitOption;
 }
 
 export interface PembangkitOptions {
@@ -65,21 +61,10 @@ export interface PembangkitOptions {
 
 export interface PembangkitInput {
   nama: string;
-  kodeAset: string | null;
-  jenisId: number;
-  kabupatenKotaId: number;
-  keteranganLokasi: string | null;
+  kelompokSimbol: PembangkitSymbolGroup;
+  kapasitasTerpasang: number | null;
+  keterangan: string | null;
+  operator: string | null;
   latitude: number;
   longitude: number;
-  operator: string;
-  kelompokSimbol: PembangkitSymbolGroup;
-  teganganId: number | null;
-  kapasitasTerpasang: number;
-  tahunOperasi: number | null;
-  kapasitasRencana: number | null;
-  targetCod: number | null;
-  progressPembangunan: number | null;
-  statusRencana: PembangkitPlanningStatus | null;
-  statusId: number;
-  sumberData: { namaSumber: string; tanggalData: string };
 }

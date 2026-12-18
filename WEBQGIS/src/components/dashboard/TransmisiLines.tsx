@@ -9,7 +9,12 @@ import { getTransmissionStyle, type TransmissionType } from '@/configs/transmisi
 
 type Coordinates = [number, number][];
 
-function offsetPath(map: L.Map, coordinates: Coordinates, zoom: number, offset: number): [number, number][] {
+function offsetPath(
+  map: L.Map,
+  coordinates: Coordinates,
+  zoom: number,
+  offset: number
+): [number, number][] {
   const projected = coordinates.map(([lng, lat]) => map.project([lat, lng], zoom));
   const segments = projected.slice(1).map((point, index) => {
     const previous = projected[index];
@@ -43,11 +48,17 @@ function offsetPath(map: L.Map, coordinates: Coordinates, zoom: number, offset: 
       const miterLength = Math.min(Math.abs(offset / (denominator || 1)), Math.abs(offset) * 3);
       nx *= miterLength;
       ny *= miterLength;
-      const shiftedPoint = map.unproject(new L.Point(point.x + nx * Math.sign(offset), point.y + ny * Math.sign(offset)), zoom);
+      const shiftedPoint = map.unproject(
+        new L.Point(point.x + nx * Math.sign(offset), point.y + ny * Math.sign(offset)),
+        zoom
+      );
       return [shiftedPoint.lat, shiftedPoint.lng] as [number, number];
     }
 
-    const shiftedPoint = map.unproject(new L.Point(point.x + nx * offset, point.y + ny * offset), zoom);
+    const shiftedPoint = map.unproject(
+      new L.Point(point.x + nx * offset, point.y + ny * offset),
+      zoom
+    );
     return [shiftedPoint.lat, shiftedPoint.lng] as [number, number];
   });
 
@@ -65,13 +76,18 @@ export function TransmisiLines({
 }) {
   const map = useMap();
   const [zoom, setZoom] = useState(() => map.getZoom());
-  useMapEvents({ zoomend() { setZoom(map.getZoom()); } });
+  useMapEvents({
+    zoomend() {
+      setZoom(map.getZoom());
+    },
+  });
 
   const style = getTransmissionStyle(type);
   const centerLine = coordinates.map(([lng, lat]) => [lat, lng] as [number, number]);
-  const lines = type === 'SUTT' && coordinates.length >= 2
-    ? [offsetPath(map, coordinates, zoom, -2.5), offsetPath(map, coordinates, zoom, 2.5)]
-    : [centerLine];
+  const lines =
+    coordinates.length >= 2
+      ? [offsetPath(map, coordinates, zoom, -2.5), offsetPath(map, coordinates, zoom, 2.5)]
+      : [centerLine];
 
   return (
     <>
@@ -79,7 +95,13 @@ export function TransmisiLines({
         <Polyline
           key={`${type}-${index}`}
           positions={positions}
-          pathOptions={{ color: style.lineColor, weight: 2, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }}
+          pathOptions={{
+            color: style.lineColor,
+            weight: 2,
+            opacity: 0.95,
+            lineCap: 'round',
+            lineJoin: 'round',
+          }}
         >
           {index === 0 ? children : null}
         </Polyline>
