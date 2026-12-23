@@ -212,12 +212,12 @@ export default function ContainerHome() {
         </div>
         <figure className="relative z-0 mx-4 mb-7 aspect-[1.42] overflow-hidden rounded-2xl border border-border/80 shadow-lg shadow-primary/10 sm:mx-8 sm:mb-10 sm:aspect-[1.72] xl:absolute xl:inset-0 xl:-z-20 xl:m-0 xl:aspect-auto xl:rounded-none xl:border-0 xl:shadow-none">
           <Image
-            src="/illustrations/aceh-power-map-hero.png"
-            alt="Laptop menampilkan peta jaringan listrik Aceh dengan latar pegunungan dan menara transmisi"
+            src="/images/pln-uid-aceh-building.jpeg"
+            alt="Gedung PT PLN (Persero) UID Aceh"
             fill
             priority
             sizes="(max-width: 1279px) 90vw, 100vw"
-            className="object-cover object-[67%_center] xl:object-center"
+            className="object-cover object-center"
           />
         </figure>
       </section>
